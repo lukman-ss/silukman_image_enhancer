@@ -1,0 +1,58 @@
+{
+  "Fast Mode": {
+    "allow_internal_resize": true,
+    "max_input_side": 1600,
+    "use_tiling": false,
+    "description": "Fast processing, may reduce fine detail before AI."
+  },
+  "Quality Mode": {
+    "allow_internal_resize": false,
+    "max_input_side": null,
+    "use_tiling": true,
+    "tile_size": 512,
+    "tile_overlap": 64,
+    "description": "Full quality processing. No internal downscale before AI."
+  },
+  "Portrait Natural": {
+    "allow_internal_resize": false,
+    "use_tiling": true,
+    "tile_size": 512,
+    "tile_overlap": 64
+  },
+  "Portrait HD": {
+    "allow_internal_resize": false,
+    "use_tiling": true,
+    "tile_size": 512,
+    "tile_overlap": 64
+  },
+  "Photo Detail": {
+    "allow_internal_resize": false,
+    "use_tiling": true,
+    "tile_size": 512,
+    "tile_overlap": 64
+  },
+  "High Quality": {
+    "allow_internal_resize": false,
+    "use_tiling": true,
+    "tile_size": 512,
+    "tile_overlap": 64
+  },
+  "Product HD": {
+    "allow_internal_resize": false,
+    "use_tiling": true,
+    "tile_size": 512,
+    "tile_overlap": 64
+  },
+  "Strong Detail": {
+    "allow_internal_resize": false,
+    "use_tiling": true,
+    "tile_size": 512,
+    "tile_overlap": 64
+  },
+  "Text Sharp": {
+    "allow_internal_resize": false,
+    "use_tiling": true,
+    "tile_size": 512,
+    "tile_overlap": 64
+  }
+}

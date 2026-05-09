@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.python-version
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Test and coverage caches
+.pytest_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+pytest-cache-files-*/
+tmp_pytest*/
+
+# Build and packaging artifacts
+build/
+build_*/
+dist/
+dist_*/
+*.spec.bak
+*.manifest
+
+# Runtime logs and crash dumps
+*.log
+crash.log
+
+# Generated scratch/output artifacts
+scratch_*/
+scratch_*
+comparison/
+crop_comparisons/
+*_enhanced.png
+review_*_crops.jpg
+test_color_output.png
+BUILD_SUCCESS*.txt
+
+# Local model/download staging
+*.tmp
+*.part
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

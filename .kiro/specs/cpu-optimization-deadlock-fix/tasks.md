@@ -1,0 +1,121 @@
+# Implementation Plan
+
+- [x] 1. Write bug condition exploration test
+  - **Property 1: Bug Condition** - CPU Backend Deadlock with Parallel Tile Processing
+  - **CRITICAL**: Test ini HARUS FAIL pada unfixed code - failure confirms bug exists
+  - **DO NOT attempt to fix the test or the code when it fails**
+  - **NOTE**: Test ini encodes expected behavior - akan validate fix ketika passes setelah implementation
+  - **GOAL**: Surface counterexamples yang demonstrate bug exists
+  - **Scoped PBT Approach**: Scope property ke concrete failing case - CPU backend dengan >4 tiles dan parallel processing enabled
+  - Test implementation details dari Bug Condition di design:
+    - Input: job dengan backend_type="onnx_cpu", tile_count > 4, parallel_processing_enabled=True, running_in_qthread_worker=True
+    - Expected behavior: progress bar harus update 0% → 10% → 80% → 100%, processing selesai tanpa deadlock, CPU usage > 70%
+  - Test assertions harus match Expected Behavior Properties dari design
+  - Run test pada UNFIXED code
+  - **EXPECTED OUTCOME**: Test FAILS (ini correct - proves bug exists)
+  - Document counterexamples found untuk understand root cause:
+    - Progress bar stuck di 0%
+    - No progress updates setelah initial 0%
+    - Thread count sangat tinggi (>100 threads)
+    - CPU usage rendah (<30%) atau aplikasi hang/deadlock
+  - Mark task complete ketika test written, run, dan failure documented
+  - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
+
+- [x] 2. Write preservation property tests (BEFORE implementing fix)
+  - **Property 2: Preservation** - Non-CPU Backend and Sequential Processing Behavior
+  - **IMPORTANT**: Follow observation-first methodology
+  - Observe behavior pada UNFIXED code untuk non-buggy inputs:
+    - GPU backend (DirectML/CUDA) processing works correctly
+    - Sequential processing (≤4 tiles) works correctly
+    - Progress signals di-emit correctly
+    - Job completion signals di-emit correctly
+    - Backend fallback GPU→CPU works correctly
+    - Resource estimation dan warning works correctly
+    - Queue state persistence dan restore works correctly
+  - Write property-based tests capturing observed behavior patterns dari Preservation Requirements:
+    - For all jobs dengan GPU backend: processing completes successfully dengan progress updates
+    - For all jobs dengan ≤4 tiles: sequential processing completes successfully
+    - For all jobs: progress signals di-emit pada expected intervals
+    - For all jobs: completion signals di-emit correctly
+    - For all GPU failures: fallback ke CPU works correctly
+  - Property-based testing generates many test cases untuk stronger guarantees
+  - Run tests pada UNFIXED code
+  - **EXPECTED OUTCOME**: Tests PASS (confirms baseline behavior to preserve)
+  - Mark task complete ketika tests written, run, dan passing pada unfixed code
+  - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
+
+- [ ] 3. Fix for CPU backend deadlock with parallel tile processing
+
+  - [x] 3.1 Remove nested threading untuk CPU backend di Pipeline.process()
+    - File: `pipeline/pipeline.py`
+    - Modify `Pipeline.process()` method:
+      - Add conditional check untuk backend type
+      - Untuk CPU backend: gunakan sequential tile processing (remove ThreadPoolExecutor)
+      - Untuk GPU backend: tetap gunakan parallel processing dengan ThreadPoolExecutor
+      - Sequential processing untuk CPU sudah efisien karena ONNX Runtime internal threading
+    - Simplify threading model: QThreadPool worker → sequential tile processing → ONNX Runtime internal threads
+    - Ini menghilangkan nested ThreadPoolExecutor yang menyebabkan deadlock
+    - _Bug_Condition: isBugCondition(input) where input.backend_type == "onnx_cpu" AND input.tile_count > 4 AND input.parallel_processing_enabled == True AND input.running_in_qthread_worker == True_
+    - _Expected_Behavior: progress bar updates 0% → 10% → 80% → 100%, processing completes tanpa deadlock, CPU usage > 70%_
+    - _Preservation: GPU backend processing, sequential processing (≤4 tiles), progress signals, job completion signals, backend fallback, resource estimation, queue persistence tetap unchanged_
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 2.5, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
+
+  - [x] 3.2 Optimize ONNX thread count untuk CPU backend
+    - File: `inference/onnx_cpu.py`
+    - Modify `OnnxCpuBackend.initialize()` method:
+      - Adjust `intra_op_num_threads` untuk maximize CPU usage tanpa over-subscription
+      - Gunakan `cpu_count - 1` untuk inference threads (sisakan 1 core untuk UI thread)
+      - Keep `inter_op_num_threads = 1` untuk sequential execution antar nodes
+      - Focus parallelism pada intra-op level
+    - _Bug_Condition: isBugCondition(input) where ONNX threads dikombinasikan dengan ThreadPoolExecutor menyebabkan thread over-subscription_
+    - _Expected_Behavior: ONNX thread count optimal untuk maximize CPU usage tanpa over-subscription_
+    - _Preservation: GPU backend ONNX configuration tetap unchanged_
+    - _Requirements: 1.3, 2.3, 2.5_
+
+  - [x] 3.3 Adjust QThreadPool thread count untuk CPU backend processing
+    - File: `app/queue_manager.py`
+    - Modify `QueueManager.start_batch()` method:
+      - Reduce QThreadPool max threads untuk CPU backend processing
+      - Gunakan `cpu_count - 1` untuk concurrent jobs (optimal untuk CPU-bound tasks)
+      - Ini menghindari resource contention dengan ONNX threads
+      - Add logging untuk thread count configuration
+    - _Bug_Condition: isBugCondition(input) where QThreadPool threads dikombinasikan dengan ONNX threads menyebabkan total threads sangat banyak_
+    - _Expected_Behavior: QThreadPool thread count optimal untuk menghindari resource contention_
+    - _Preservation: GPU backend QThreadPool configuration tetap unchanged_
+    - _Requirements: 1.4, 2.4_
+
+  - [x] 3.4 Verify bug condition exploration test now passes
+    - **Property 1: Expected Behavior** - CPU Backend Progress and Completion
+    - **IMPORTANT**: Re-run SAME test dari task 1 - do NOT write new test
+    - Test dari task 1 encodes expected behavior
+    - Ketika test passes, confirms expected behavior satisfied
+    - Run bug condition exploration test dari step 1
+    - **EXPECTED OUTCOME**: Test PASSES (confirms bug fixed)
+    - Verify:
+      - Progress bar updates 0% → 10% → 80% → 100%
+      - Processing completes tanpa deadlock
+      - CPU usage > 70% untuk multi-core processing
+      - No thread over-subscription
+    - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
+
+  - [x] 3.5 Verify preservation tests still pass
+    - **Property 2: Preservation** - Non-CPU Backend and Sequential Processing Behavior
+    - **IMPORTANT**: Re-run SAME tests dari task 2 - do NOT write new tests
+    - Run preservation property tests dari step 2
+    - **EXPECTED OUTCOME**: Tests PASS (confirms no regressions)
+    - Confirm all tests still pass setelah fix:
+      - GPU backend processing works correctly
+      - Sequential processing (≤4 tiles) works correctly
+      - Progress signals di-emit correctly
+      - Job completion signals di-emit correctly
+      - Backend fallback GPU→CPU works correctly
+      - Resource estimation dan warning works correctly
+      - Queue state persistence dan restore works correctly
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
+
+- [x] 4. Checkpoint - Ensure all tests pass
+  - Run semua tests (bug condition + preservation)
+  - Verify tidak ada regressions
+  - Verify bug fixed untuk CPU backend dengan parallel tile processing
+  - Verify GPU backend dan sequential processing tetap berfungsi normal
+  - Ask user jika ada questions atau issues

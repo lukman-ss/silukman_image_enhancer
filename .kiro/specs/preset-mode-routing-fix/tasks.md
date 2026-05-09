@@ -1,0 +1,149 @@
+# Implementation Plan
+
+- [x] 1. Write bug condition exploration test
+  - **Property 1: Bug Condition** - Real Photo Gets Anime Mode (High Quality Preset)
+  - **CRITICAL**: This test MUST FAIL on unfixed code — failure confirms the bug exists
+  - **DO NOT attempt to fix the test or the code when it fails**
+  - **NOTE**: This test encodes the expected behavior — it will validate the fix when it passes after implementation
+  - **GOAL**: Surface counterexamples that demonstrate the bug exists
+  - **Scoped PBT Approach**: Scope the property to the concrete failing cases — `image_type IN real_photo_types` (portrait, selfie, group_photo, real_photo, general_photo) with preset "High Quality"
+  - File: `tests/test_preset_mode_routing.py`
+  - Test that for any `image_type IN real_photo_types`, requesting preset "High Quality" results in `enhancement_mode == "photo"` — NEVER `"anime"` (from Bug Condition in design: `isBugCondition` where `preset_name == "High Quality" AND image_type IN real_photo_types AND enhancement_mode == ANIME`)
+  - Also test that `QualityReport` with `face_naturalness=6.30` and `skin_texture_loss=6.62` produces verdict `AI_FACE_TOO_PLASTIC` (will fail — verdict doesn't exist yet)
+  - Also test that report includes fields `detected_image_type` and `mode_override_applied` (will fail — fields don't exist yet)
+  - Run test on UNFIXED code
+  - **EXPECTED OUTCOME**: Test FAILS (this is correct — it proves the bug exists)
+  - Document counterexamples found (e.g., "portrait + High Quality → enhancement_mode stays 'anime' instead of 'photo'", "face_naturalness=6.30 does not produce AI_FACE_TOO_PLASTIC verdict")
+  - Mark task complete when test is written, run, and failure is documented
+  - _Requirements: 1.1, 1.3, 1.4, 1.5, 1.6, 1.7, 1.10_
+
+- [x] 2. Write preservation property tests (BEFORE implementing fix)
+  - **Property 2: Preservation** - Anime Images Keep Anime Mode, Non-Bug Inputs Unchanged
+  - **IMPORTANT**: Follow observation-first methodology
+  - File: `tests/test_preset_mode_routing.py`
+  - Observe on UNFIXED code: anime/cartoon/illustration images with any preset produce `enhancement_mode == "anime"` — record this as baseline
+  - Observe on UNFIXED code: real photos already using `enhancement_mode: photo` are processed without change — record this as baseline
+  - Observe on UNFIXED code: presets other than "High Quality" (e.g., "Anime Clean", "Fast") process without routing interference — record as baseline
+  - Observe on UNFIXED code: resize-only mode produces resize output unaffected by any routing logic — record as baseline
+  - Write property-based test using Hypothesis: for all `image_type IN anime_types` (anime, cartoon, illustration, digital_art) with any preset, `resolved_enhancement_mode == "anime"` and `mode_override_applied == False` (from Preservation Requirements in design)
+  - Write property-based test: for all `(preset_name, image_type)` combinations where `NOT isBugCondition(input)`, the resolver output is identical before and after fix
+  - Write property-based test: for all presets other than "High Quality", routing logic does not alter the configured enhancement mode
+  - Verify all tests PASS on UNFIXED code
+  - **EXPECTED OUTCOME**: Tests PASS (this confirms baseline behavior to preserve)
+  - Mark task complete when tests are written, run, and passing on unfixed code
+  - _Requirements: 3.1, 3.2, 3.3, 3.5_
+
+- [x] 3. Fix preset mode routing — real photos always get photo mode with High Quality preset
+
+  - [x] 3.1 Add image type detection module (`app/core/image_type_detector.py`)
+    - Create new file `app/core/image_type_detector.py`
+    - Define `ImageTypeResult` dataclass with fields: `image_type`, `is_real_photo`, `has_face`, `has_text`, `is_anime`, `is_document`, `confidence`
+    - Implement `ImageTypeDetector.detect()` reusing logic from `Analyzer._classify_image_type()` and `FaceDetector`
+    - Use taxonomy consistent with `preset_compatibility.py`: portrait, selfie, group_photo, general_photo, anime, cartoon, illustration, text, document, screenshot, logo, landscape, object, product, building, texture
+    - Add confidence score (0.0–1.0) per classification
+    - `real_photo_types = {"portrait", "selfie", "group_photo", "real_photo", "general_photo", "landscape", "object", "product", "building", "texture"}`
+    - `anime_types = {"anime", "cartoon", "illustration", "digital_art"}`
+    - _Bug_Condition: isBugCondition(input) where input.image_type IN real_photo_types AND no detection existed before routing_
+    - _Expected_Behavior: detect() returns ImageTypeResult with is_real_photo=True for portrait/group_photo inputs_
+    - _Preservation: anime_types detection must return is_anime=True, is_real_photo=False — no change to anime routing_
+    - _Requirements: 2.4, 1.4_
+
+  - [x] 3.2 Add enhancement mode resolver (`app/core/enhancement_mode_resolver.py`)
+    - Create new file `app/core/enhancement_mode_resolver.py`
+    - Define `ModeResolutionResult` dataclass with fields: `resolved_mode`, `override_applied`, `override_reason`, `original_mode`
+    - Define `IncompatibleModeError` exception
+    - Implement `EnhancementModeResolver.resolve(image_type, preset_name, requested_mode, auto_correct=True, strict_mode=False)`
+    - Hard rule: `if preset_name == "High Quality" AND image_type IN real_photo_types → resolved_mode = "photo"` (NEVER anime)
+    - General mapping: `real_photo_types → "photo"`, `anime_types → "anime"`, `text_types → "text_ui"`
+    - If `strict_mode=True` and mode incompatible: raise `IncompatibleModeError` instead of auto-correcting
+    - If `auto_correct=True` and mode incompatible: return corrected mode with `override_applied=True` and `override_reason` set
+    - _Bug_Condition: isBugCondition(input) where preset=="High Quality" AND image_type IN real_photo_types AND requested_mode=="anime"_
+    - _Expected_Behavior: resolve() returns ModeResolutionResult with resolved_mode="photo", override_applied=True for all real_photo_types + High Quality combinations_
+    - _Preservation: resolve() returns override_applied=False for anime_types — mode stays "anime" unchanged_
+    - _Requirements: 2.1, 2.5, 2.8, 1.8_
+
+  - [x] 3.3 Add preset compatibility rules to config (`app/config/preset_compatibility.json`)
+    - Modify `app/config/preset_compatibility.json`
+    - Add `blocked_enhancement_modes` field per preset entry
+    - For "High Quality": add `"blocked_enhancement_modes": ["anime"]` scoped to `real_photo_types`
+    - Add `portrait` and `group_photo` to `allowed_image_types` for "High Quality" (currently missing)
+    - Ensure "Anime Clean" preset retains `"allowed_enhancement_modes": ["anime"]` — no change
+    - _Bug_Condition: isBugCondition(input) where presetCompatibilityRuleExists() returns False for High Quality + real_photo + anime_
+    - _Expected_Behavior: config explicitly blocks anime mode for High Quality preset on real photo types_
+    - _Preservation: existing blocked_image_types rules for all presets must remain unchanged_
+    - _Requirements: 2.5, 1.5_
+
+  - [x] 3.4 Add preset validator (`app/core/preset_validator.py`)
+    - Create new file `app/core/preset_validator.py`
+    - Define `ValidationResult` dataclass with fields: `is_valid`, `corrected_mode`, `warnings`, `errors`
+    - Implement `PresetValidator.validate(preset_name, image_type, enhancement_mode, auto_correct=True, strict_mode=False)`
+    - Load rules from `app/config/preset_compatibility.json`
+    - Integrate with `EnhancementModeResolver` for auto-correction
+    - If `auto_correct=True`: correct mode, add warning to `warnings` list, set `corrected_mode`
+    - If `strict_mode=True`: add error to `errors` list, return `is_valid=False` without correction
+    - _Bug_Condition: isBugCondition(input) where no validator existed to block anime mode for real photos_
+    - _Expected_Behavior: validate() returns is_valid=False with corrected_mode="photo" when High Quality + real_photo + anime is requested_
+    - _Preservation: validate() returns is_valid=True with no warnings for anime images using anime mode_
+    - _Requirements: 2.5, 2.8, 2.6, 1.5_
+
+  - [x] 3.5 Add new QualityReport fields (`app/models.py`)
+    - Modify `app/models.py`
+    - Add `skin_texture_loss: Optional[float] = None` to `QualityReport`
+    - Add `face_naturalness: Optional[float] = None` to `QualityReport`
+    - Add `wrong_mode_detected: Optional[bool] = None` to `QualityReport`
+    - Add `detected_image_type: Optional[str] = None` to `QualityReport`
+    - Add `requested_enhancement_mode: Optional[str] = None` to `QualityReport`
+    - Add `resolved_enhancement_mode: Optional[str] = None` to `QualityReport`
+    - Add `mode_override_applied: Optional[bool] = None` to `QualityReport`
+    - Add `mode_override_reason: Optional[str] = None` to `QualityReport`
+    - _Bug_Condition: isBugCondition(input) where report had no fields to surface mode mismatch or quality failure_
+    - _Expected_Behavior: QualityReport includes all override and quality fields for full diagnostic visibility_
+    - _Preservation: all existing QualityReport fields remain unchanged with same types and defaults_
+    - _Requirements: 2.10, 1.10_
+
+  - [x] 3.6 Add anti-plastic face guard and new verdicts (`app/quality_scorer.py`)
+    - Modify `app/quality_scorer.py`
+    - Add `"AI_WRONG_MODE_FOR_PHOTO": -3` to `_VERDICT_RANK` (worse than FAILED)
+    - Add `"AI_FACE_TOO_PLASTIC": -2` to `_VERDICT_RANK`
+    - Add `"AI_PROCESSED_CLEANER_BUT_NOT_SHARPER": 0` to `_VERDICT_RANK`
+    - Add `"AI_PROCESSED_NOT_BETTER_THAN_RESIZE": -1` to `_VERDICT_RANK`
+    - Add `"AI_ENHANCED_MODERATE": 1` to `_VERDICT_RANK`
+    - Add `"AI_ENHANCED_STRONG": 3` to `_VERDICT_RANK`
+    - Add `skin_texture_loss: float | None = None` and `face_naturalness: float | None = None` parameters to `_assign_gated_verdict()`
+    - Guard: `if skin_texture_loss is not None and skin_texture_loss > 5.5 → verdict = "AI_FACE_TOO_PLASTIC"`
+    - Guard: `if face_naturalness is not None and face_naturalness < 7.5 → verdict = "AI_FACE_TOO_PLASTIC"`
+    - Guard: `if wrong_mode_detected → verdict = "AI_WRONG_MODE_FOR_PHOTO"`
+    - Update `QualityScorer.score()` to pass new fields from `QualityReport` to `_assign_gated_verdict()`
+    - _Bug_Condition: isBugCondition(input) where face_naturalness=6.30 and skin_texture_loss=6.62 were accepted as valid output_
+    - _Expected_Behavior: skin_texture_loss > 5.5 OR face_naturalness < 7.5 → verdict AI_FACE_TOO_PLASTIC, output blocked_
+    - _Preservation: existing verdict logic for non-face-quality cases must remain unchanged; existing _VERDICT_RANK entries must keep their ranks_
+    - _Requirements: 2.3, 2.6, 2.7, 1.3, 1.6, 1.7_
+
+  - [x] 3.7 Verify bug condition exploration test now passes
+    - **Property 1: Expected Behavior** - Real Photo Gets Photo Mode (High Quality Preset)
+    - **IMPORTANT**: Re-run the SAME test from task 1 — do NOT write a new test
+    - The test from task 1 encodes the expected behavior: `image_type IN real_photo_types + preset "High Quality" → enhancement_mode == "photo"`
+    - When this test passes, it confirms: resolver correctly overrides anime→photo, anti-plastic guard blocks bad output, report fields are present
+    - Run bug condition exploration test from step 1
+    - **EXPECTED OUTCOME**: Test PASSES (confirms bug is fixed)
+    - _Requirements: 2.1, 2.3, 2.4, 2.5, 2.8, 2.10_
+
+  - [x] 3.8 Verify preservation tests still pass
+    - **Property 2: Preservation** - Anime Images Keep Anime Mode, Non-Bug Inputs Unchanged
+    - **IMPORTANT**: Re-run the SAME tests from task 2 — do NOT write new tests
+    - Run all preservation property tests from step 2
+    - **EXPECTED OUTCOME**: Tests PASS (confirms no regressions)
+    - Confirm anime images still use anime mode with no override
+    - Confirm presets other than "High Quality" are unaffected
+    - Confirm resize-only mode is unaffected
+    - Confirm real photos already using photo mode are not double-overridden
+    - _Requirements: 3.1, 3.2, 3.3, 3.5_
+
+- [x] 4. Checkpoint — Ensure all tests pass
+  - Run full test suite: `pytest tests/test_preset_mode_routing.py -v`
+  - Ensure Property 1 (Bug Condition) test passes — bug is fixed
+  - Ensure Property 2 (Preservation) tests pass — no regressions
+  - Ensure all unit tests for `ImageTypeDetector`, `EnhancementModeResolver`, `PresetValidator` pass
+  - Ensure all integration tests pass (full routing flow, auto-correction flow, strict mode flow, report completeness)
+  - If any test fails, diagnose root cause before patching
+  - Ask the user if questions arise

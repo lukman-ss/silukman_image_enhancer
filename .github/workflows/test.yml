@@ -1,0 +1,136 @@
+name: Test Enhancement Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.13'
+    
+    - name: Cache pip packages
+      uses: actions/cache@v4
+      with:
+        path: ~\AppData\Local\pip\Cache
+        key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pytest pytest-cov
+    
+    - name: Verify model files
+      run: |
+        python -c "from pathlib import Path; import sys; models = ['models/edsr_x2.pb', 'models/edsr_x4.pb']; missing = [m for m in models if not Path(m).exists()]; print(f'Missing models: {missing}') if missing else print('All models found'); sys.exit(1 if missing else 0)"
+    
+    - name: Run unit tests
+      run: |
+        pytest tests/unit -v --cov=app --cov=inference --cov=pipeline --cov-report=term-missing
+
+    - name: Run risky unit tests
+      run: |
+        pytest tests_risky/unit -v
+    
+    - name: Run integration tests (fast only)
+      run: |
+        pytest tests_risky/integration -v -m "not slow"
+    
+    - name: Run model loading tests
+      run: |
+        python -m tests_risky.manual_scripts.test_model_loading
+    
+    - name: Upload coverage reports
+      uses: codecov/codecov-action@v4
+      if: always()
+      with:
+        token: ${{ secrets.CODECOV_TOKEN }}
+        fail_ci_if_error: false
+
+  test-slow:
+    runs-on: windows-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.13'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pytest
+    
+    - name: Run slow integration tests
+      run: |
+        pytest tests_risky/integration -v -m "slow" --tb=short
+    
+    - name: Upload test artifacts
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-results
+        path: |
+          tests_risky/integration/output/
+          *.log
+
+  build-test:
+    runs-on: windows-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.13'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pytest pyinstaller
+
+    - name: Run release component/widget tests
+      run: |
+        pytest tests_risky/ui/test_component_widgets.py -q
+
+    - name: Run release backend-preset matrix gate
+      run: |
+        python tools/pre_release_check.py --skip-component-widgets
+
+    - name: Build executable
+      run: |
+        pyinstaller image_enchanter.spec --clean
+    
+    - name: Verify build
+      run: |
+        python verify_bundle.py
+    
+    - name: Upload executable
+      uses: actions/upload-artifact@v4
+      with:
+        name: ImageEnchanter-Windows
+        path: dist/ImageEnchanter.exe
+        retention-days: 7

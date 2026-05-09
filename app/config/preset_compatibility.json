@@ -1,0 +1,63 @@
+{
+  "Portrait Natural": {
+    "allowed_image_types": ["portrait", "selfie", "group_photo"],
+    "blocked_image_types": ["anime", "text", "screenshot"]
+  },
+  "Portrait HD": {
+    "allowed_image_types": ["portrait", "selfie", "group_photo"],
+    "blocked_image_types": ["anime", "text", "screenshot"]
+  },
+  "Portrait Beautify": {
+    "allowed_image_types": ["portrait", "selfie", "group_photo"],
+    "blocked_image_types": ["anime", "text", "screenshot"]
+  },
+  "Photo Enhance": {
+    "allowed_image_types": ["portrait", "selfie", "group_photo", "landscape", "general_photo", "real_photo", "photo"],
+    "blocked_image_types": ["anime"]
+  },
+  "Photo Detail": {
+    "allowed_image_types": ["portrait", "selfie", "group_photo", "landscape", "general_photo", "real_photo", "photo"],
+    "blocked_image_types": ["anime"]
+  },
+  "Balanced HD": {
+    "allowed_image_types": ["portrait", "selfie", "group_photo", "landscape", "general_photo", "real_photo", "photo"],
+    "blocked_image_types": ["anime"]
+  },
+  "Strong Detail": {
+    "allowed_image_types": ["object", "building", "texture", "product", "general_photo", "real_photo", "photo"],
+    "blocked_image_types": []
+  },
+  "High Quality": {
+    "allowed_image_types": ["portrait", "group_photo", "selfie", "object", "building", "texture", "product", "general_photo", "real_photo", "photo", "landscape"],
+    "blocked_image_types": ["anime"],
+    "blocked_enhancement_modes": ["anime"]
+  },
+  "Product HD": {
+    "allowed_image_types": ["object", "product", "shoe", "bag", "machine_part", "food", "building", "texture"],
+    "blocked_image_types": ["portrait", "selfie", "group_photo"]
+  },
+  "Product Detail": {
+    "allowed_image_types": ["object", "product", "shoe", "bag", "machine_part", "food", "building", "texture"],
+    "blocked_image_types": ["portrait", "selfie", "group_photo"]
+  },
+  "Building / Texture HD": {
+    "allowed_image_types": ["building", "texture", "object", "product", "general_photo", "real_photo", "photo"],
+    "blocked_image_types": ["portrait", "selfie", "group_photo", "anime"]
+  },
+  "Anime Clean": {
+    "allowed_image_types": ["anime", "cartoon", "illustration", "digital_art"],
+    "blocked_image_types": ["portrait", "selfie", "group_photo", "real_photo", "general_photo", "photo", "text", "screenshot"]
+  },
+  "Text Sharp": {
+    "allowed_image_types": ["text", "document", "screenshot", "logo"],
+    "blocked_image_types": ["portrait", "selfie", "group_photo", "real_photo", "general_photo", "photo", "anime"]
+  },
+  "Text/Object Sharp": {
+    "allowed_image_types": ["text", "document", "screenshot", "logo", "object", "product"],
+    "blocked_image_types": ["portrait", "selfie", "group_photo", "real_photo", "general_photo", "photo", "anime"]
+  },
+  "Text Safe": {
+    "allowed_image_types": ["text", "document", "screenshot", "logo"],
+    "blocked_image_types": ["portrait", "selfie", "group_photo", "real_photo", "general_photo", "photo", "anime"]
+  }
+}

@@ -1,0 +1,299 @@
+{
+  "Portrait Natural": {
+    "primary_model": "swinir_realworld_x2_onnx",
+    "fallback_models": ["realesrgan_photo_x2_via_x4_onnx"],
+    "allow_model_fallback": true,
+    "allow_scale_adapter": false,
+    "preferred_backend": "onnx_directml",
+    "strategy": "portrait-natural-face-safe",
+    "face_safe": true,
+    "post_processing": {
+      "denoise": 0.08,
+      "skin_smoothing": 0.05,
+      "unsharp_amount": 0.12,
+      "unsharp_radius": 0.8,
+      "local_contrast": 0.10,
+      "texture_boost": 0.10,
+      "edge_boost": 0.08,
+      "face_protection": true,
+      "beautify_strength": 0.0
+    },
+    "region_processing": {
+      "skin": {"denoise": 0.12, "sharpen": 0.04, "texture_boost": 0.04, "skin_smoothing": 0.05, "local_contrast": 0.05},
+      "eyes_lips_brows": {"denoise": 0.04, "sharpen": 0.30, "texture_boost": 0.18, "local_contrast": 0.20},
+      "hair": {"denoise": 0.06, "sharpen": 0.35, "texture_boost": 0.25, "local_contrast": 0.20},
+      "clothing": {"denoise": 0.06, "sharpen": 0.40, "texture_boost": 0.35, "local_contrast": 0.30},
+      "background": {"denoise": 0.10, "sharpen": 0.32, "texture_boost": 0.28, "local_contrast": 0.25}
+    }
+  },
+  "Portrait HD": {
+    "primary_model": "swinir_realworld_x2_onnx",
+    "fallback_models": ["realesrgan_photo_x2_via_x4_onnx", "realesrgan_general_x2_via_x4_onnx"],
+    "allow_model_fallback": true,
+    "allow_scale_adapter": false,
+    "preferred_backend": "onnx_directml",
+    "strategy": "portrait-hd-controlled-detail",
+    "face_safe": true,
+    "post_processing": {
+      "denoise": 0.10,
+      "skin_smoothing": 0.06,
+      "unsharp_amount": 0.18,
+      "unsharp_radius": 0.8,
+      "local_contrast": 0.16,
+      "texture_boost": 0.16,
+      "edge_boost": 0.12,
+      "face_protection": true,
+      "beautify_strength": 0.0
+    },
+    "region_processing": {
+      "skin": {"denoise": 0.14, "sharpen": 0.06, "texture_boost": 0.06, "skin_smoothing": 0.06, "local_contrast": 0.08},
+      "eyes_lips_brows": {"denoise": 0.04, "sharpen": 0.38, "texture_boost": 0.22, "local_contrast": 0.25},
+      "hair": {"denoise": 0.06, "sharpen": 0.42, "texture_boost": 0.30, "local_contrast": 0.24},
+      "clothing": {"denoise": 0.06, "sharpen": 0.48, "texture_boost": 0.42, "local_contrast": 0.34},
+      "background": {"denoise": 0.10, "sharpen": 0.36, "texture_boost": 0.32, "local_contrast": 0.28}
+    }
+  },
+  "Balanced HD": {
+    "primary_model": "swinir_realworld_x2_onnx",
+    "fallback_models": ["realesrgan_general_x2_via_x4_onnx"],
+    "allow_model_fallback": false,
+    "allow_scale_adapter": false,
+    "preferred_backend": "onnx_directml",
+    "strategy": "balanced-detail-router",
+    "post_processing": {
+      "unsharp_amount": 0.35,
+      "local_contrast": "medium",
+      "texture_boost": "medium",
+      "skin_protection": "medium"
+    }
+  },
+  "Photo Detail": {
+    "primary_model": "swinir_realworld_x2_onnx",
+    "fallback_models": ["realesrgan_general_x2_via_x4_onnx"],
+    "allow_model_fallback": true,
+    "allow_scale_adapter": false,
+    "preferred_backend": "onnx_directml",
+    "strategy": "real-photo-detail-router",
+    "post_processing": {
+      "denoise": 0.20,
+      "skin_smoothing": 0.05,
+      "unsharp_amount": 0.35,
+      "unsharp_radius": 0.9,
+      "local_contrast": 0.25,
+      "texture_boost": 0.30,
+      "face_protection": true,
+      "beautify_strength": 0.0
+    }
+  },
+  "Strong Detail": {
+    "primary_model": "realesrgan_general_x2_via_x4_onnx",
+    "fallback_models": ["realesrgan_general_x4_onnx", "opencv_edsr_x2"],
+    "allow_model_fallback": true,
+    "allow_scale_adapter": false,
+    "preferred_backend": "onnx_directml",
+    "strategy": "strong-object-detail",
+    "post_processing": {
+      "denoise": 0.10,
+      "skin_smoothing": 0.0,
+      "unsharp_amount": 0.60,
+      "unsharp_radius": 1.0,
+      "local_contrast": 0.45,
+      "texture_boost": 0.55,
+      "face_protection": false,
+      "beautify_strength": 0.0
+    }
+  },
+  "High Quality": {
+    "primary_model": "swinir_realworld_x2_onnx",
+    "fallback_models": ["realesrgan_photo_x2_via_x4_onnx", "realesrgan_general_x2_via_x4_onnx"],
+    "allow_model_fallback": true,
+    "allow_scale_adapter": false,
+    "preferred_backend": "onnx_directml",
+    "strategy": "real-photo-hq-detail",
+    "face_safe": true,
+    "post_processing": {
+      "denoise": 0.12,
+      "skin_smoothing": 0.05,
+      "unsharp_amount": 0.20,
+      "unsharp_radius": 0.85,
+      "local_contrast": 0.18,
+      "texture_boost": 0.18,
+      "edge_boost": 0.14,
+      "face_protection": true,
+      "beautify_strength": 0.0
+    }
+  },
+  "Product HD": {
+    "primary_model": "realesrgan_general_x4_onnx",
+    "fallback_models": ["realesrgan_general_x2_via_x4_onnx"],
+    "allow_model_fallback": true,
+    "allow_scale_adapter": false,
+    "preferred_backend": "onnx_directml",
+    "strategy": "object-product-detail",
+    "post_processing": {
+      "denoise": 0.10,
+      "unsharp_amount": 0.75,
+      "unsharp_radius": 1.1,
+      "local_contrast": 0.50,
+      "texture_boost": 0.65,
+      "edge_boost": 0.60,
+      "face_protection": false
+    }
+  },
+  "Building / Texture HD": {
+    "primary_model": "realesrgan_general_x4_onnx",
+    "fallback_models": ["realesrgan_general_x2_via_x4_onnx", "opencv_edsr_x2"],
+    "allow_model_fallback": true,
+    "allow_scale_adapter": false,
+    "preferred_backend": "onnx_directml",
+    "strategy": "building-texture-detail",
+    "post_processing": {
+      "unsharp_amount": 0.72,
+      "local_contrast": "high",
+      "texture_boost": "high",
+      "skin_protection": "off"
+    }
+  },
+  "Compressed WhatsApp Repair": {
+    "primary_model": "swinir_realworld_x2_onnx",
+    "fallback_models": ["realesrgan_general_x2_via_x4_onnx", "opencv_edsr_x2"],
+    "allow_model_fallback": true,
+    "allow_scale_adapter": false,
+    "preferred_backend": "onnx_directml",
+    "strategy": "compressed-whatsapp-repair",
+    "post_processing": {
+      "unsharp_amount": 0.4,
+      "local_contrast": "medium",
+      "texture_boost": "medium",
+      "artifact_reduction": "high",
+      "skin_protection": "medium"
+    }
+  },
+  "Anime Clean": {
+    "primary_model": "realesrgan_anime_x4_onnx",
+    "fallback_models": [],
+    "allow_model_fallback": false,
+    "allow_scale_adapter": true,
+    "preferred_backend": "onnx_directml",
+    "strategy": "anime-line-clean",
+    "post_processing": {
+      "line_cleanup": "high",
+      "flat_color_preservation": "high",
+      "skin_protection": "off"
+    }
+  },
+  "Text Sharp": {
+    "primary_model": "realesrgan_general_x4_onnx",
+    "fallback_models": ["opencv_edsr_x4"],
+    "allow_model_fallback": true,
+    "allow_scale_adapter": true,
+    "preferred_backend": "onnx_directml",
+    "strategy": "text-edge-sharp",
+    "post_processing": {
+      "denoise": 0.05,
+      "unsharp_amount": 0.85,
+      "unsharp_radius": 0.7,
+      "local_contrast": 0.65,
+      "edge_boost": 0.80,
+      "deblur": true,
+      "face_protection": false
+    }
+  },
+  "Portrait Beautify": {
+    "primary_model": "swinir_realworld_x2_onnx",
+    "fallback_models": ["realesrgan_photo_x2_via_x4_onnx"],
+    "allow_model_fallback": true,
+    "allow_scale_adapter": false,
+    "preferred_backend": "onnx_directml",
+    "strategy": "portrait-beautify-face-safe",
+    "performance": {
+      "fast_max_input_side": 1800
+    },
+    "post_processing": {
+      "denoise": 0.35,
+      "skin_smoothing": 0.35,
+      "unsharp_amount": 0.12,
+      "unsharp_radius": 0.6,
+      "local_contrast": 0.08,
+      "texture_boost": 0.05,
+      "face_protection": true,
+      "beautify_strength": 0.45
+    }
+  },
+  "Photo Enhance": {
+    "primary_model": "swinir_realworld_x2_onnx",
+    "fallback_models": ["realesrgan_general_x2_via_x4_onnx"],
+    "allow_model_fallback": true,
+    "allow_scale_adapter": false,
+    "preferred_backend": "onnx_directml",
+    "strategy": "photo-enhance-face-safe",
+    "performance": {
+      "fast_max_input_side": 1800
+    },
+    "post_processing": {
+      "denoise": 0.20,
+      "skin_smoothing": 0.05,
+      "unsharp_amount": 0.35,
+      "unsharp_radius": 0.9,
+      "local_contrast": 0.25,
+      "texture_boost": 0.30,
+      "face_protection": true,
+      "beautify_strength": 0.0
+    }
+  },
+  "Product Detail": {
+    "primary_model": "realesrgan_general_x4_onnx",
+    "fallback_models": ["realesrgan_general_x2_via_x4_onnx"],
+    "allow_model_fallback": true,
+    "allow_scale_adapter": false,
+    "preferred_backend": "onnx_directml",
+    "strategy": "product-detail-router",
+    "post_processing": {
+      "denoise": 0.10,
+      "unsharp_amount": 0.75,
+      "unsharp_radius": 1.1,
+      "local_contrast": 0.50,
+      "texture_boost": 0.65,
+      "edge_boost": 0.60,
+      "face_protection": false
+    }
+  },
+  "Text/Object Sharp": {
+    "primary_model": "realesrgan_general_x4_onnx",
+    "fallback_models": ["opencv_edsr_x4"],
+    "allow_model_fallback": true,
+    "allow_scale_adapter": true,
+    "preferred_backend": "onnx_directml",
+    "strategy": "text-object-sharp-router",
+    "post_processing": {
+      "denoise": 0.05,
+      "unsharp_amount": 0.85,
+      "unsharp_radius": 0.7,
+      "local_contrast": 0.65,
+      "edge_boost": 0.80,
+      "deblur": true,
+      "face_protection": false
+    }
+  },
+  "Auto Best": {
+    "primary_model": "swinir_realworld_x2_onnx",
+    "fallback_models": ["realesrgan_general_x2_via_x4_onnx"],
+    "allow_model_fallback": true,
+    "allow_scale_adapter": false,
+    "preferred_backend": "onnx_directml",
+    "strategy": "auto-best-analyzer-router",
+    "performance": {
+      "fast_max_input_side": 1600
+    },
+    "post_processing": {
+      "denoise": 0.20,
+      "skin_smoothing": 0.05,
+      "unsharp_amount": 0.35,
+      "unsharp_radius": 0.9,
+      "local_contrast": 0.25,
+      "texture_boost": 0.30,
+      "face_protection": true,
+      "beautify_strength": 0.0
+    }
+  }
+}
