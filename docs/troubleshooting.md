@@ -88,10 +88,11 @@ Relevant report fields:
 
 Common verdicts:
 
-- `AI_PROCESSED_CLEANER_BUT_NOT_SHARPER`: output is cleaner, but bicubic is sharper.
-- `AI_ENHANCED_BEAUTIFY_ONLY`: face looks too smooth or beautified.
-- `AI_PROCESSED_NOT_BETTER_THAN_RESIZE`: AI ran, but did not beat resize.
+- `AI_CLEANER_BUT_NOT_SHARPER` / `AI_PROCESSED_CLEANER_BUT_NOT_SHARPER`: output is cleaner, but bicubic is sharper.
+- `AI_ENHANCED_BEAUTIFY_ONLY`: face looks too smooth or beautified (not real detail recovery).
+- `AI_NOT_BETTER_THAN_RESIZE` / `AI_PROCESSED_NOT_BETTER_THAN_RESIZE`: AI ran, but did not beat resize baseline.
 - `AI_MODEL_FALLBACK_USED`: a model fallback happened and crop comparison is weak.
+- `AI_FACE_TOO_PLASTIC`: portrait failed the anti-plastic face guard quality check.
 
 Try:
 

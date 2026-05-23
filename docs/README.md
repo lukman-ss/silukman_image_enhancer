@@ -22,8 +22,10 @@ legacy root documents, and build files in this repository.
 - [CLI and Tools](cli-and-tools.md): command line enhancer, model downloader, A/B tests, compare tool, and DirectML validator.
 - [Testing](testing.md): safe unit suite, risky suites, markers, and verification commands.
 - [Build and Packaging](build-and-packaging.md): PyInstaller spec, runtime hook, bundle verification, and release artifacts.
+- [Release Backend-Preset Matrix](RELEASE_BACKEND_PRESET_MATRIX.md): validation matrix for backend and preset release combinations.
 - [Troubleshooting](troubleshooting.md): common failures, model problems, backend mismatch, slow processing, and report diagnosis.
 - [Technical Change History](technical-change-history.md): consolidated history from older implementation reports.
+- [Legacy Documents](legacy-documents.md): index of older consolidated fix reports.
 
 ## Current Verification Snapshot
 

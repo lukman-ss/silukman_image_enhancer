@@ -22,16 +22,19 @@ pytest
 
 ## Safe Unit Test Files
 
-There are currently 23 safe unit test files:
+There are currently 28 safe unit test files:
 
 - `test_ai_model_switched_flag.py`
 - `test_analyzer_routing.py`
+- `test_auto_best_reject_failed_candidate.py`
+- `test_backend_preset_matrix_tool.py`
 - `test_compare_tool.py`
 - `test_dimension_validation.py`
 - `test_enhance_cli_helpers.py`
 - `test_enhancement_validator.py`
 - `test_exporter.py`
 - `test_file_validator.py`
+- `test_final_verdict.py`
 - `test_logger.py`
 - `test_model_manifest.py`
 - `test_model_resolver.py`
@@ -39,9 +42,11 @@ There are currently 23 safe unit test files:
 - `test_pipeline_fast_path.py`
 - `test_portrait_model_routing.py`
 - `test_portrait_quality_guard.py`
+- `test_pre_release_check.py`
 - `test_preset_ab_test_tool.py`
 - `test_preset_compatibility.py`
 - `test_preset_registry.py`
+- `test_quality_mode_no_internal_resize.py`
 - `test_quality_scorer.py`
 - `test_quality_scorer_gating.py`
 - `test_quality_verdict_threshold.py`

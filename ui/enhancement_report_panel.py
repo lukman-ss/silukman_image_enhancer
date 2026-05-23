@@ -80,6 +80,7 @@ if _PYSIDE6_AVAILABLE:
             self._fallback_label = self._create_value_label()
             self._real_enhancer_label = self._create_value_label()
             self._fallback_reason_label = self._create_value_label()
+            self._fallback_reason_label.setWordWrap(True)
             self._export_validation_label = self._create_value_label()
             self._file_size_label = self._create_value_label()
             self._time_label = self._create_value_label()
@@ -230,7 +231,7 @@ if _PYSIDE6_AVAILABLE:
             self._preset_label.setText(preset)
             self._time_label.setText(f"{processing_time:.2f}s")
 
-            if is_real_enhancer is True:
+            if is_real_enhancer:
                 enhancement_type = "Real Enhancement"
             elif fallback_used:
                 enhancement_type = "Fallback Resize"
@@ -290,14 +291,14 @@ if _PYSIDE6_AVAILABLE:
             elif verdict == "AI_ENHANCED_LOW_QUALITY":
                 self._set_verdict_style("#f57c00", "white")
                 self._warning_banner.setVisible(False)
-            elif verdict == "AI_PROCESSED_NOT_BETTER_THAN_RESIZE":
+            elif verdict in {"AI_PROCESSED_NOT_BETTER_THAN_RESIZE", "AI_NOT_BETTER_THAN_RESIZE"}:
                 self._set_verdict_style("#ef6c00", "white")
                 self._warning_banner.setVisible(True)
                 self._warning_text.setText(
                     "AI model was executed successfully, but the result is not visually better "
                     "than standard resize. Try another model or stronger enhancement mode."
                 )
-            elif verdict == "AI_PROCESSED_CLEANER_BUT_NOT_SHARPER":
+            elif verdict in {"AI_PROCESSED_CLEANER_BUT_NOT_SHARPER", "AI_CLEANER_BUT_NOT_SHARPER"}:
                 self._set_verdict_style("#f57c00", "white")
                 self._warning_banner.setVisible(True)
                 self._warning_text.setText(

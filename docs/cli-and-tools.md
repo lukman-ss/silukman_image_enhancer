@@ -14,15 +14,21 @@ python enhance.py input.jpg --output output.jpg --scale 2 --preset "Photo Detail
 
 Useful options:
 
-- `--scale 2` or `--scale 4`
-- `--preset "Auto Best"`
-- `--backend auto`, `onnx_directml`, `onnx_cpu`, or `opencv_sr`
-- `--processing-mode ai_enhance`, `resize_only`, or `preview`
-- `--strict-ai-mode`
-- `--no-strict-ai-mode`
-- `--report path\to\report.json`
-- `--debug`
-- `--debug-dir path\to\debug`
+- `--scale 2` or `--scale 4`: Target upscale scale factor.
+- `--preset <preset_name>`: Select enhancement preset (e.g., `"Balanced HD"`, `"Auto Best"`).
+- `--backend auto`, `onnx_directml`, `onnx_cpu`, or `opencv_sr`: Preferred backend engine.
+- `--model <model_id>`: Explicitly force a specific model from models manifest (e.g., `swinir_realworld_x2_onnx`).
+- `--processing-mode <mode>`: Set processing mode profile. Supported choices:
+  - `ai_enhance` (default AI super-resolution and filters)
+  - `resize_only` (clean interpolation upscale baseline)
+  - `ai_denoise_upscale` (denoise and upscale workflow)
+  - `ai_face_restore` (face reconstruction)
+  - `ai_photo_restore` (full photo restoration)
+  - `preview` (render small test crops)
+- `--strict-ai-mode` / `--no-strict-ai-mode`: Enable or disable strict AI mode (failing instead of silently resizing on backend failure).
+- `--report path\to\report.json`: Custom output path for sidecar report.
+- `--debug`: Write debug comparison sheets and crops.
+- `--debug-dir path\to\debug`: Destination folder for debug artifacts.
 
 The CLI uses the same analyzer, preset compatibility, model resolver, pipeline, quality scorer, exporter, and report generation as the UI.
 

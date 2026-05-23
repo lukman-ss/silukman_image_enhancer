@@ -4,17 +4,32 @@ Image Enchanter is split into application, UI, inference, pipeline, utility, and
 
 ## High-Level Flow
 
-```text
-Input files
-  -> UI or CLI settings
-  -> Analyzer and preset selection
-  -> Preset compatibility validation
-  -> Model resolver
-  -> Backend initialization
-  -> Pipeline processing
-  -> Quality scoring
-  -> Export and saved-file validation
-  -> Report JSON and optional comparison artifacts
+The image enhancement request travels through the following decoupled modular stages:
+
+```mermaid
+graph TD
+    A[Input Image] --> B[Image Analyzer]
+    B -->|Classify Image Type| C{Content Routing & Validation}
+    B -->|Face/Text Signals| C
+    C -->|Manual/Auto Best Preset| D[Model Resolver]
+    D -->|Enforce Fallbacks & Adapters| E[Backend Registry & Cache]
+    E -->|Initialize ORT/OpenCV DNN Session| F[Processing Pipeline]
+    
+    subgraph F [Processing Pipeline]
+        F1[Alpha Channel Split] --> F2[Fast Internal Resize Cap]
+        F2 --> F3[Overlap Tiling / TileManager]
+        F3 --> F4[Model Inference Engine]
+        F4 --> F5[GPU/CPU Post-Sharpening]
+        F5 --> F6[Face-Safe Blend / Dynamic Masks]
+        F6 --> F7[Recompose Alpha & Downscaling]
+    end
+
+    F --> G[Quality Scorer & Delta Evaluator]
+    G --> H[Exporter & Physical File Saver]
+    H --> I{Final Verdict Gate}
+    I -->|PASSED: Strong/Moderate| J[Write AI Output & Sidecar Report]
+    I -->|FAILED: Plastic/Weak/Fallback| K[Safe Resize Output Fallback]
+    K --> J
 ```
 
 ## Application Layer: `app/`

@@ -47,6 +47,8 @@ Successful but nuanced statuses include:
 - `completed_ai_cleaner_but_not_sharper`
 - `completed_ai_beautify_only`
 - `completed_ai_face_too_plastic`
+- `completed_ai_failed_due_to_internal_downscale`
+- `safe_resize_output`
 - `completed_ai_model_fallback_used`
 - `fallback_resize`
 

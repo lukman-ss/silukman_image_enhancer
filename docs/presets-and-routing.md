@@ -20,7 +20,7 @@ Compatibility rules live in `app/config/preset_compatibility.json` and are enfor
 | Repair + Upscale | compressed_recovery | swinir_realworld_x2_onnx | True | False | 1600 |
 | Portrait HD | photo | swinir_realworld_x2_onnx | True | False | 1800 |
 | Photo Detail | photo | swinir_realworld_x2_onnx | True | False | 1800 |
-| High Quality | photo | swinir_realworld_x2_onnx | True | False | 1800 |
+| High Quality | photo | swinir_realworld_x2_onnx | True | False | 1600 |
 | Text Safe | text_ui | opencv_edsr_x2 | True | False | 1400 |
 | Text Sharp | text_ui | realesrgan_general_x4_onnx | True | True | 1400 |
 | Anime Clean | anime | realesrgan_anime_x4_onnx | False | True | 1400 |
@@ -58,15 +58,40 @@ Compatibility rules live in `app/config/preset_compatibility.json` and are enfor
 
 ## Important Routing Rules
 
-- `Anime Clean` must not be used on real photos.
-- `Anime Clean` has no model fallback and may only use its native anime model.
-- `Text Sharp`, `Text/Object Sharp`, and `Anime Clean` may use the 4x to 2x scale adapter when allowed by routing.
-- Normal photo models do not use scale adapter unless explicitly configured.
-- `Balanced HD` currently has `allow_model_fallback: false`.
-- Portrait, selfie, and group-photo inputs default to `Portrait Natural`.
-- Unsafe portrait requests such as `Fast Upscale`, `Natural Photo`, `Strong Detail`, `Product HD`, `Building / Texture HD`, `Repair + Upscale`, `Product Detail`, `Anime Clean`, `Text Sharp`, `Text Safe`, `Text/Object Sharp`, `Photo Natural`, `Compressed Recovery`, `Compressed WhatsApp Repair`, `Old Photo Gentle`, and `Transparent Asset` are rerouted to `Portrait Natural`.
-- `Portrait Natural`, `Portrait HD`, and `High Quality` use `swinir_realworld_x2_onnx` first; RealESRGAN General is reserved for non-face detail or late fallback.
-- `Auto Best` is intentionally fast: it performs analyzer-based preset resolution and uses a bounded internal input size instead of running every candidate preset on the full image.
+### 1. Image Type Taxonomy & Normalization
+The system normalizes raw analyzer classification strings into a standard taxonomic format:
+
+- Blank characters are stripped, and hyphens/spaces are converted to underscores.
+- **Grayscale/Photo Face Gate**: If the raw category is generic (`photo`, `real_photo`, or `general_photo`), the system checks the face detection signal:
+  - If $\text{has\_faces} = \text{True} \implies \text{Resolved Type} = \text{"portrait"}$.
+  - Otherwise $\implies \text{Resolved Type} = \text{"general\_photo"}$.
+- The resolved type is mapped to one of three broad enhancement categories:
+  - **`real_photo`**: `portrait`, `selfie`, `group_photo`, `real_photo`, `general_photo`, `landscape`, `object`, `product`, `building`, `texture`.
+  - **`anime`**: `anime`, `cartoon`, `illustration`, `digital_art`.
+  - **`text`**: `text`, `document`, `screenshot`, `logo`.
+
+### 2. Dynamically Routed Portrait Protection
+To prevent facial distortions and over-sharpening artifacts:
+- Portrait, selfie, and group-photo inputs are strictly restricted from running unsafe presets (e.g., `Fast Upscale`, `Strong Detail`, `Product HD`, `Anime Clean`, `Text Sharp`).
+- Any attempt to run an unsafe preset on portrait inputs is dynamically intercepted and rerouted to `Portrait Natural`.
+- `Portrait Natural`, `Portrait HD`, and `High Quality` presets prioritize `swinir_realworld_x2_onnx` before fallback candidates, enforcing face-aware masking.
+
+### 3. Anime and Text Fallback Constraints
+- `Anime Clean` contains no model fallback paths; it is blocked from executing on photo inputs and must only use its native `realesrgan_anime_x4_onnx` model.
+- `Text Sharp`, `Text/Object Sharp`, and `Anime Clean` are explicitly configured to permit scale adaptation (4x model execution followed by a 2x Lanczos downscale) when a 2x output is requested.
+
+### 4. Dynamic Auto Best Algorithm
+When the `Auto Best` routing preset is requested, the system avoids costly candidate rendering by running a content-aware mapping function:
+
+$$\text{AutoPreset}(T_{\text{resolved}}) = \begin{cases}
+\text{"Portrait Natural"}, & \text{if } T_{\text{resolved}} \in \{\text{portrait, selfie, group\_photo}\} \\
+\text{"Strong Detail"}, & \text{if } T_{\text{resolved}} \in \{\text{product, object, building, texture}\} \\
+\text{"Anime Clean"}, & \text{if } T_{\text{resolved}} \in \text{Anime Category} \\
+\text{"Text Sharp"}, & \text{if } T_{\text{resolved}} \in \text{Text Category} \\
+\text{"Photo Detail"}, & \text{otherwise}
+\end{cases}$$
+
+This ensures optimal single-pass model matching matching the analyzer's classifications, executing at native speed while enforcing speed caps.
 
 ## Latest Portrait Preset Matrix
 
@@ -84,14 +109,31 @@ Summary:
 
 This verifies that every preset is safe on portrait input: incompatible or legacy/non-face presets resolve to `Portrait Natural`, while portrait/photo-safe presets keep their own route. The sample still does not beat bicubic resize, so no preset is publishable as true enhancement for that portrait.
 
-## Speed Caps
+## Speed Caps and Quality Mode Gating
 
-`fast_max_input_side` bounds the internal AI input size for large images. The final output is resized back to the requested scale and validated. This is meant to keep large phone photos from taking too long.
+The `fast_max_input_side` parameter bounds the internal AI input size for large images. When active, the image is downscaled using area-based interpolation before inference, and the final output is upscaled and validated back to the requested scale. This acts as a "Fast Mode" to accelerate processing on high-resolution inputs (e.g., modern smartphone photos).
 
-Typical impact on a 3024 x 4032 photo with SwinIR 2x:
+Typical impact on a $3024 \times 4032$ photo with SwinIR 2x:
+- **No cap**: ~192 tiles.
+- **`Auto Best` at 1600**: ~35 tiles.
+- **Photo presets at 1800**: ~48 tiles.
 
-- No cap: about 192 tiles.
-- `Auto Best` at 1600: about 35 tiles.
-- Photo presets at 1800: about 48 tiles.
+The report sidecar records this performance optimization under the `performance_adapter` object.
 
-The report includes `performance_adapter` when this path is used.
+### Quality Presets Gating
+
+To guarantee uncompromised spatial detail, a group of high-fidelity presets designated as **Quality Presets** strictly bypasses the speed cap mechanism, forcing the system to process the image at its full native resolution (speed cap $= 0$). The designated Quality Presets are:
+
+* `"Portrait Natural"`
+* `"Portrait HD"`
+* `"Photo Detail"`
+* `"High Quality"`
+* `"Product HD"`
+* `"Strong Detail"`
+* `"Text Sharp"`
+
+### Validation Constraints
+
+The system implements structural integrity checks in `app/core/processing_validator.py` to prevent illegal execution profiles:
+1. If any Quality Preset is matched with an active performance adapter (`performance_adapter.used = True`), the validator aborts execution and throws a `RuntimeError` (`"Cannot use fast_internal_resize. Use tiled inference instead."`).
+2. Similarly, if the active processing profile is explicitly set to `"Quality Mode"`, any attempt to apply internal downscaling is blocked and throws a `RuntimeError`. This guarantees that high-fidelity enhancement runs exclusively via full-resolution overlapping tiled inference.
