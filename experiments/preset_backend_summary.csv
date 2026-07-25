@@ -1,0 +1,97 @@
+preset_name,model_routed,backend_engine,execution_provider,verdict
+Fast Upscale,opencv_edsr_x2,opencv_sr,OpenCV DNN OpenCL FP16,PASS
+Natural Photo,realesrgan_photo_x2_via_x4_onnx,onnx_directml,DmlExecutionProvider,PASS
+Balanced HD,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Strong Detail,realesrgan_general_x2_via_x4_onnx,onnx_directml,DmlExecutionProvider,PASS
+Product HD,unknown,opencv_sr,unknown,INCOMPATIBLE
+Building / Texture HD,realesrgan_general_x2_via_x4_onnx,onnx_directml,DmlExecutionProvider,PASS
+Repair + Upscale,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Portrait HD,unknown,opencv_sr,unknown,INCOMPATIBLE
+Photo Detail,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+High Quality,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Text Safe,unknown,opencv_sr,unknown,INCOMPATIBLE
+Text Sharp,unknown,opencv_sr,unknown,INCOMPATIBLE
+Anime Clean,unknown,opencv_sr,unknown,INCOMPATIBLE
+Photo Natural,realesrgan_photo_x2_via_x4_onnx,onnx_directml,DmlExecutionProvider,PASS
+Compressed Recovery,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Compressed WhatsApp Repair,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Portrait Natural,unknown,opencv_sr,unknown,INCOMPATIBLE
+Portrait Beautify,unknown,opencv_sr,unknown,INCOMPATIBLE
+Photo Enhance,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Product Detail,unknown,opencv_sr,unknown,INCOMPATIBLE
+Text/Object Sharp,unknown,opencv_sr,unknown,INCOMPATIBLE
+Auto Best,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Old Photo Gentle,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Transparent Asset,opencv_edsr_x2,opencv_sr,OpenCV DNN OpenCL FP16,PASS
+Fast Upscale,opencv_edsr_x2,opencv_sr,OpenCV DNN OpenCL FP16,PASS
+Natural Photo,realesrgan_photo_x2_via_x4_onnx,onnx_directml,DmlExecutionProvider,PASS
+Balanced HD,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Strong Detail,realesrgan_general_x2_via_x4_onnx,onnx_directml,DmlExecutionProvider,PASS
+Product HD,unknown,onnx_cpu,unknown,INCOMPATIBLE
+Building / Texture HD,realesrgan_general_x2_via_x4_onnx,onnx_directml,DmlExecutionProvider,PASS
+Repair + Upscale,swinir_realworld_x2_onnx,onnx_cpu,CPUExecutionProvider,PASS
+Portrait HD,unknown,onnx_cpu,unknown,INCOMPATIBLE
+Photo Detail,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+High Quality,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Text Safe,unknown,onnx_cpu,unknown,INCOMPATIBLE
+Text Sharp,unknown,onnx_cpu,unknown,INCOMPATIBLE
+Anime Clean,unknown,onnx_cpu,unknown,INCOMPATIBLE
+Photo Natural,realesrgan_photo_x2_via_x4_onnx,onnx_directml,DmlExecutionProvider,PASS
+Compressed Recovery,swinir_realworld_x2_onnx,onnx_cpu,CPUExecutionProvider,PASS
+Compressed WhatsApp Repair,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Portrait Natural,unknown,onnx_cpu,unknown,INCOMPATIBLE
+Portrait Beautify,unknown,onnx_cpu,unknown,INCOMPATIBLE
+Photo Enhance,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Product Detail,unknown,onnx_cpu,unknown,INCOMPATIBLE
+Text/Object Sharp,unknown,onnx_cpu,unknown,INCOMPATIBLE
+Auto Best,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Old Photo Gentle,swinir_realworld_x2_onnx,onnx_cpu,CPUExecutionProvider,PASS
+Transparent Asset,opencv_edsr_x2,opencv_sr,OpenCV DNN OpenCL FP16,PASS
+Fast Upscale,opencv_edsr_x2,opencv_sr,OpenCV DNN OpenCL FP16,PASS
+Natural Photo,realesrgan_photo_x2_via_x4_onnx,onnx_directml,DmlExecutionProvider,PASS
+Balanced HD,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Strong Detail,realesrgan_general_x2_via_x4_onnx,onnx_directml,DmlExecutionProvider,PASS
+Product HD,unknown,onnx_directml,unknown,INCOMPATIBLE
+Building / Texture HD,realesrgan_general_x2_via_x4_onnx,onnx_directml,DmlExecutionProvider,PASS
+Repair + Upscale,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Portrait HD,unknown,onnx_directml,unknown,INCOMPATIBLE
+Photo Detail,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+High Quality,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Text Safe,unknown,onnx_directml,unknown,INCOMPATIBLE
+Text Sharp,unknown,onnx_directml,unknown,INCOMPATIBLE
+Anime Clean,unknown,onnx_directml,unknown,INCOMPATIBLE
+Photo Natural,realesrgan_photo_x2_via_x4_onnx,onnx_directml,DmlExecutionProvider,PASS
+Compressed Recovery,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Compressed WhatsApp Repair,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Portrait Natural,unknown,onnx_directml,unknown,INCOMPATIBLE
+Portrait Beautify,unknown,onnx_directml,unknown,INCOMPATIBLE
+Photo Enhance,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Product Detail,unknown,onnx_directml,unknown,INCOMPATIBLE
+Text/Object Sharp,unknown,onnx_directml,unknown,INCOMPATIBLE
+Auto Best,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Old Photo Gentle,swinir_realworld_x2_onnx,onnx_directml,DmlExecutionProvider,PASS
+Transparent Asset,opencv_edsr_x2,opencv_sr,OpenCV DNN OpenCL FP16,PASS
+Fast Upscale,unknown,pytorch_cuda,unknown,SKIP
+Natural Photo,unknown,pytorch_cuda,unknown,SKIP
+Balanced HD,unknown,pytorch_cuda,unknown,SKIP
+Strong Detail,unknown,pytorch_cuda,unknown,SKIP
+Product HD,unknown,pytorch_cuda,unknown,SKIP
+Building / Texture HD,unknown,pytorch_cuda,unknown,SKIP
+Repair + Upscale,unknown,pytorch_cuda,unknown,SKIP
+Portrait HD,unknown,pytorch_cuda,unknown,SKIP
+Photo Detail,unknown,pytorch_cuda,unknown,SKIP
+High Quality,unknown,pytorch_cuda,unknown,SKIP
+Text Safe,unknown,pytorch_cuda,unknown,SKIP
+Text Sharp,unknown,pytorch_cuda,unknown,SKIP
+Anime Clean,unknown,pytorch_cuda,unknown,SKIP
+Photo Natural,unknown,pytorch_cuda,unknown,SKIP
+Compressed Recovery,unknown,pytorch_cuda,unknown,SKIP
+Compressed WhatsApp Repair,unknown,pytorch_cuda,unknown,SKIP
+Portrait Natural,unknown,pytorch_cuda,unknown,SKIP
+Portrait Beautify,unknown,pytorch_cuda,unknown,SKIP
+Photo Enhance,unknown,pytorch_cuda,unknown,SKIP
+Product Detail,unknown,pytorch_cuda,unknown,SKIP
+Text/Object Sharp,unknown,pytorch_cuda,unknown,SKIP
+Auto Best,unknown,pytorch_cuda,unknown,SKIP
+Old Photo Gentle,unknown,pytorch_cuda,unknown,SKIP
+Transparent Asset,unknown,pytorch_cuda,unknown,SKIP

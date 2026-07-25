@@ -37,11 +37,26 @@ crash.log
 scratch_*/
 scratch_*
 comparison/
-crop_comparisons/
 *_enhanced.png
 review_*_crops.jpg
 test_color_output.png
 BUILD_SUCCESS*.txt
+
+# Generated benchmark image outputs (regeneratable via experiments/scripts)
+samples/output_ai/
+samples/output_baseline/*.png
+samples/comparison_grids/*.jpg
+samples/comparison_grids/*.png
+samples/crop_comparisons/*.jpg
+samples/crop_comparisons/*.png
+samples2/
+
+# Keep .gitkeep and placeholder.txt in above dirs
+!samples/output_ai/.gitkeep
+!samples/comparison_grids/.gitkeep
+!samples/comparison_grids/placeholder.txt
+!samples/crop_comparisons/.gitkeep
+!samples/crop_comparisons/placeholder.txt
 
 # Local model/download staging
 *.tmp

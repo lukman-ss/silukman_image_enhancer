@@ -1,0 +1,12 @@
+{
+  "project": "Silukman Image Enhancer",
+  "artifact_version": "0.1.1-corrected-labels",
+  "dataset_samples": 10,
+  "status": "DATASET_PREPARED",
+  "notes": [
+    "Sample labels now match actual image content.",
+    "Input images are intentionally degraded for enhancement testing.",
+    "Reference images are high-quality synthetic originals.",
+    "Benchmark file is still a template and must be filled after running the enhancer and baseline methods."
+  ]
+}

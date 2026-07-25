@@ -1,0 +1,31 @@
+{
+  "sample_id": "silukman_test_003_landscape",
+  "input_path": "samples/input/silukman_test_003_landscape_input.jpg",
+  "reference_path": "samples/reference_original/silukman_test_003_landscape_reference.png",
+  "baseline_path": "samples/output_baseline/silukman_test_003_landscape_baseline_bicubic_x2.png",
+  "ai_output_path": "samples/output_ai/silukman_test_003_landscape_ai_enhanced.png",
+  "comparison_grid_path": "samples/comparison_grids/silukman_test_003_landscape_comparison_grid.png",
+  "crop_comparison_path": "samples/crop_comparisons/silukman_test_003_landscape_crop_comparison.png",
+  "preset_used": "High Quality",
+  "backend_used": "onnx_directml",
+  "model_used": "swinir_realworld_x2_onnx",
+  "runtime_ms": 35016,
+  "fallback_status": "FALLBACK_USED_OR_BASELINE_COPY",
+  "verdict": "BASELINE_BETTER_OR_EQUAL",
+  "psnr_baseline": 26.4437,
+  "psnr_ai": 26.4437,
+  "ssim_baseline": "NOT_AVAILABLE",
+  "ssim_ai": "NOT_AVAILABLE",
+  "metrics": {
+    "sharpness_score_input": 79.3722,
+    "sharpness_score_baseline": 43.6514,
+    "sharpness_score_ai": 43.6514,
+    "edge_score_input": 0.1102,
+    "edge_score_baseline": 0.0156,
+    "edge_score_ai": 0.0156,
+    "file_size_input_kb": 180.04,
+    "file_size_baseline_kb": 6355.71,
+    "file_size_ai_kb": 6083.48
+  },
+  "notes": "AI output is pixel-identical to baseline; treat as fallback/baseline-equivalent."
+}

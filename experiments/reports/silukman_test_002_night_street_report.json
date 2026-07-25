@@ -1,0 +1,31 @@
+{
+  "sample_id": "silukman_test_002_night_street",
+  "input_path": "samples/input/silukman_test_002_night_street_input.jpg",
+  "reference_path": "samples/reference_original/silukman_test_002_night_street_reference.png",
+  "baseline_path": "samples/output_baseline/silukman_test_002_night_street_baseline_bicubic_x2.png",
+  "ai_output_path": "samples/output_ai/silukman_test_002_night_street_ai_enhanced.png",
+  "comparison_grid_path": "samples/comparison_grids/silukman_test_002_night_street_comparison_grid.png",
+  "crop_comparison_path": "samples/crop_comparisons/silukman_test_002_night_street_crop_comparison.png",
+  "preset_used": "Photo Enhance",
+  "backend_used": "onnx_directml",
+  "model_used": "realesrgan_general_x4_onnx",
+  "runtime_ms": 21261,
+  "fallback_status": "NO_FALLBACK",
+  "verdict": "AI_BETTER_THAN_BASELINE",
+  "psnr_baseline": 28.9022,
+  "psnr_ai": 22.0751,
+  "ssim_baseline": "NOT_AVAILABLE",
+  "ssim_ai": "NOT_AVAILABLE",
+  "metrics": {
+    "sharpness_score_input": 59.2152,
+    "sharpness_score_baseline": 32.5841,
+    "sharpness_score_ai": 103.8828,
+    "edge_score_input": 0.0431,
+    "edge_score_baseline": 0.007,
+    "edge_score_ai": 0.0674,
+    "file_size_input_kb": 119.23,
+    "file_size_baseline_kb": 3777.84,
+    "file_size_ai_kb": 10512.25
+  },
+  "notes": "AI enhancement ran successfully."
+}

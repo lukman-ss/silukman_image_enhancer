@@ -1,0 +1,31 @@
+{
+  "sample_id": "silukman_test_005_text_document",
+  "input_path": "samples/input/silukman_test_005_text_document_input.jpg",
+  "reference_path": "samples/reference_original/silukman_test_005_text_document_reference.png",
+  "baseline_path": "samples/output_baseline/silukman_test_005_text_document_baseline_bicubic_x2.png",
+  "ai_output_path": "NOT_GENERATED",
+  "comparison_grid_path": "samples/comparison_grids/silukman_test_005_text_document_comparison_grid.png",
+  "crop_comparison_path": "samples/crop_comparisons/silukman_test_005_text_document_crop_comparison.png",
+  "preset_used": "Text Sharp",
+  "backend_used": "auto",
+  "model_used": "auto",
+  "runtime_ms": 0,
+  "fallback_status": "AI_FAILED",
+  "verdict": "AI_FAILED",
+  "psnr_baseline": 25.0183,
+  "psnr_ai": 0.0,
+  "ssim_baseline": "NOT_AVAILABLE",
+  "ssim_ai": "NOT_AVAILABLE",
+  "metrics": {
+    "sharpness_score_input": 79.0708,
+    "sharpness_score_baseline": 43.5095,
+    "sharpness_score_ai": 0.0,
+    "edge_score_input": 0.0384,
+    "edge_score_baseline": 0.0083,
+    "edge_score_ai": 0.0,
+    "file_size_input_kb": 117.85,
+    "file_size_baseline_kb": 3050.72,
+    "file_size_ai_kb": 0.0
+  },
+  "notes": "Pipeline execution skipped/failed. Error: Text Sharp is only for text, documents, screenshots, or logos. Detected image type: general_photo."
+}

@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software or cite the preprint, please cite it as below."
+authors:
+  - family-names: "Lukman"
+    given-names: "Lukman"
+title: "Silukman Image Enhancer: A Local-First Image Enhancement Pipeline with Safety-Aware Fallback and Quality-Gated Export Validation"
+version: "1.0.0"
+date-released: "2026-05-23"
+url: "https://github.com/lukman-ss/silukman_image_enhancer"
+repository-code: "https://github.com/lukman-ss/silukman_image_enhancer"
+keywords:
+  - "super-resolution"
+  - "onnx-runtime"
+  - "directml"
+  - "image-quality-assessment"
+  - "local-first-ai"
+  - "software-artifact"
+abstract: >-
+  A local-first, privacy-preserving desktop image enhancement pipeline featuring preset-based
+  routing, automated backend/model selection, quality-gated export validation, fallback prevention,
+  and transparent baseline-aware reporting.

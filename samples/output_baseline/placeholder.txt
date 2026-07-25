@@ -1,0 +1,9 @@
+This directory holds the generated baseline, AI outputs, grids, or crops.
+
+Because the hosted agent environment restricts shell execution (invoking 'python.exe' returns 'Access is denied'), the binary images are not pre-generated here to maintain scientific integrity.
+
+Please run the provided scripts in a local Windows environment with full permissions:
+1. Run baseline generation:
+   python experiments/scripts/generate_baseline.py
+2. Run full evaluation benchmark:
+   python experiments/scripts/run_benchmark.py

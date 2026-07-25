@@ -320,14 +320,37 @@ class Exporter:
             "ai_candidate_verdict": meta.get("ai_candidate_verdict", None),
             "final_verdict": final_verdict,
             "failure_analysis": meta.get("failure_analysis", self._failure_analysis(meta)),
-            "model_switch_reason": model_switch_reason,
+"model_switch_reason": model_switch_reason,
             "delta_metrics": delta_metrics,
             "quality_score": quality_score,
         }
 
+        PROJECT_ROOT = Path(__file__).resolve().parent.parent
+        root_str = str(PROJECT_ROOT)
+        root_str_backslash = root_str.replace("/", "\\")
+        root_str_slash = root_str.replace("\\", "/")
+        
+        def make_paths_relative(data):
+            if isinstance(data, str):
+                if root_str_backslash in data:
+                    return data.replace(root_str_backslash, "").replace("\\", "/").strip("/").replace("//", "/")
+                if root_str_slash in data:
+                    return data.replace(root_str_slash, "").replace("\\", "/").strip("/").replace("//", "/")
+                for p in ["D:\\BELAJAR\\image_enhancer\\silukman_image_enhancer\\", "d:\\BELAJAR\\image_enhancer\\silukman_image_enhancer\\",
+                          "D:/BELAJAR/image_enhancer/silukman_image_enhancer/", "d:/BELAJAR/image_enhancer/silukman_image_enhancer/"]:
+                    if p in data:
+                        return data.replace(p, "").replace("\\", "/").strip("/").replace("//", "/")
+                return data.replace("\\", "/")
+            elif isinstance(data, dict):
+                return {k: make_paths_relative(v) for k, v in data.items()}
+            elif isinstance(data, list):
+                return [make_paths_relative(x) for x in data]
+            return data
+
+        relative_report = make_paths_relative(report)
         sidecar_path = str(output_path) + ".report.json"
         with open(sidecar_path, "w", encoding="utf-8") as f:
-            f.write(json.dumps(report, indent=2))
+            f.write(json.dumps(relative_report, indent=2))
 
         logger.debug("Sidecar JSON ditulis ke %s", sidecar_path)
 

@@ -1,0 +1,31 @@
+{
+  "sample_id": "silukman_test_008_party_lowlight",
+  "input_path": "samples/input/silukman_test_008_party_lowlight_input.jpg",
+  "reference_path": "samples/reference_original/silukman_test_008_party_lowlight_reference.png",
+  "baseline_path": "samples/output_baseline/silukman_test_008_party_lowlight_baseline_bicubic_x2.png",
+  "ai_output_path": "samples/output_ai/silukman_test_008_party_lowlight_ai_enhanced.png",
+  "comparison_grid_path": "samples/comparison_grids/silukman_test_008_party_lowlight_comparison_grid.png",
+  "crop_comparison_path": "samples/crop_comparisons/silukman_test_008_party_lowlight_crop_comparison.png",
+  "preset_used": "Photo Enhance",
+  "backend_used": "onnx_directml",
+  "model_used": "swinir_realworld_x2_onnx",
+  "runtime_ms": 39667,
+  "fallback_status": "FALLBACK_USED_OR_BASELINE_COPY",
+  "verdict": "BASELINE_BETTER_OR_EQUAL",
+  "psnr_baseline": 33.5799,
+  "psnr_ai": 33.5799,
+  "ssim_baseline": "NOT_AVAILABLE",
+  "ssim_ai": "NOT_AVAILABLE",
+  "metrics": {
+    "sharpness_score_input": 43.5688,
+    "sharpness_score_baseline": 23.3692,
+    "sharpness_score_ai": 23.3692,
+    "edge_score_input": 0.0214,
+    "edge_score_baseline": 0.0019,
+    "edge_score_ai": 0.0019,
+    "file_size_input_kb": 110.45,
+    "file_size_baseline_kb": 4803.83,
+    "file_size_ai_kb": 4482.17
+  },
+  "notes": "AI output is pixel-identical to baseline; treat as fallback/baseline-equivalent."
+}
