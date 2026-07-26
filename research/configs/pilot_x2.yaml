@@ -1,0 +1,32 @@
+name: "Pilot Benchmark x2"
+description: "A medium-scale run to validate metrics and routing logic at 2x scale."
+
+safety:
+  # Do not download datasets or models automatically.
+  # Must be explicitly set to true if downloading is required.
+  allow_download: false
+
+benchmark:
+  scale: 2
+  repeats: 2
+  warmup_runs: 1
+  seed: 42
+  methods:
+    - "Balanced HD"
+    - "Anime Illustration"
+    - "Fast Web"
+  input_csv: "experiments/dataset_manifest.csv"
+  output_dir: "research/results/pilot_x2"
+
+stages:
+  1_preflight: true
+  2_dataset_validation: true
+  3_model_validation: true
+  4_benchmark: true
+  5_metric_evaluation: true
+  6_routing_evaluation: true
+  7_quality_gate_evaluation: true
+  8_statistics: true
+  9_figures: true
+  10_paper_assets: true
+  11_final_validation: true

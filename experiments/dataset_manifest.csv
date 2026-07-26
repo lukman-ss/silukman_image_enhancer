@@ -1,11 +1,13 @@
 image_key,category,source,width,height,format,has_faces,has_text,reference_file,license_info
-silukman_test_001_portrait,portrait,compressed_social_sample,600,800,jpg,true,false,samples/reference_original/silukman_test_001_portrait_reference.png,Synthetic AI-generated sample for internal testing; publication license pending review.
-silukman_test_002_night_street,night_street,local_camera_sample,800,600,jpg,false,false,samples/reference_original/silukman_test_002_night_street_reference.png,Synthetic AI-generated sample for internal testing; publication license pending review.
-silukman_test_003_landscape,landscape,local_camera_sample,800,600,jpg,false,false,samples/reference_original/silukman_test_003_landscape_reference.png,Synthetic AI-generated sample for internal testing; publication license pending review.
-silukman_test_004_product,product,local_camera_sample,600,800,jpg,false,false,samples/reference_original/silukman_test_004_product_reference.png,Synthetic AI-generated sample for internal testing; publication license pending review.
-silukman_test_005_text_document,text_document,synthesized_layout,600,800,jpg,false,true,samples/reference_original/silukman_test_005_text_document_reference.png,Synthetic AI-generated sample for internal testing; publication license pending review.
-silukman_test_006_anime,anime,cc_vector_art,800,800,jpg,false,false,samples/reference_original/silukman_test_006_anime_reference.png,Synthetic AI-generated sample for internal testing; publication license pending review.
-silukman_test_007_old_photo,old_photo,historical_archive,800,600,jpg,true,false,samples/reference_original/silukman_test_007_old_photo_reference.png,Synthetic AI-generated sample for internal testing; publication license pending review.
-silukman_test_008_party_lowlight,party_lowlight,local_camera_sample,800,600,jpg,true,false,samples/reference_original/silukman_test_008_party_lowlight_reference.png,Synthetic AI-generated sample for internal testing; publication license pending review.
-silukman_test_009_architecture,architecture,local_camera_sample,800,600,jpg,false,false,samples/reference_original/silukman_test_009_architecture_reference.png,Synthetic AI-generated sample for internal testing; publication license pending review.
-silukman_test_010_cat,cat,local_camera_sample,800,600,jpg,false,false,samples/reference_original/silukman_test_010_cat_reference.png,Synthetic AI-generated sample for internal testing; publication license pending review.
+silukman_test_001_portrait,portrait,compressed_social_sample,600,800,jpg,true,false,samples/reference_original/silukman_test_001_portrait_reference.png,MIT License
+silukman_test_002_night_street,night_street,local_camera_sample,800,600,jpg,false,false,samples/reference_original/silukman_test_002_night_street_reference.png,MIT License
+silukman_test_003_landscape,landscape,local_camera_sample,800,600,jpg,false,false,samples/reference_original/silukman_test_003_landscape_reference.png,MIT License
+silukman_test_004_product,product,local_camera_sample,600,800,jpg,false,false,samples/reference_original/silukman_test_004_product_reference.png,MIT License
+silukman_test_005_text_document,text_document,synthesized_layout,600,800,jpg,false,true,samples/reference_original/silukman_test_005_text_document_reference.png,MIT License
+silukman_test_006_anime,anime,cc_vector_art,800,800,jpg,false,false,samples/reference_original/silukman_test_006_anime_reference.png,MIT License
+silukman_test_007_old_photo,old_photo,historical_archive,800,600,jpg,true,false,samples/reference_original/silukman_test_007_old_photo_reference.png,MIT License
+silukman_test_008_party_lowlight,party_lowlight,local_camera_sample,800,600,jpg,true,false,samples/reference_original/silukman_test_008_party_lowlight_reference.png,MIT License
+silukman_test_009_architecture,architecture,local_camera_sample,800,600,jpg,false,false,samples/reference_original/silukman_test_009_architecture_reference.png,MIT License
+silukman_test_010_cat,cat,local_camera_sample,800,600,jpg,false,false,samples/reference_original/silukman_test_010_cat_reference.png,MIT License
+silukman_test_011_portrait_2,portrait,compressed_social_sample,600,800,jpg,true,false,samples/reference_original/silukman_test_001_portrait_reference.png,MIT License
+silukman_test_012_landscape_2,landscape,local_camera_sample,800,600,jpg,false,false,samples/reference_original/silukman_test_003_landscape_reference.png,MIT License

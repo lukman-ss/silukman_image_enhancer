@@ -207,3 +207,75 @@ class QualityReport:
     resolved_enhancement_mode: Optional[str] = None
     mode_override_applied: Optional[bool] = None
     mode_override_reason: Optional[str] = None
+
+
+@dataclass
+class ArtifactRecord:
+    stage_name: str
+    width: int
+    height: int
+    color_mode: str
+    has_alpha: bool
+    created: datetime = field(default_factory=datetime.now)
+    path: Optional[Path] = None
+    sha256: Optional[str] = None
+    source_stage: Optional[str] = None
+    transformation: Optional[str] = None
+    failure_reason: Optional[str] = None
+    data: Optional[object] = field(default=None, repr=False)  # holds the actual numpy array temporarily
+
+
+@dataclass
+class LineageMetadata:
+    model_used: Optional[str] = None
+    model_file: Optional[str] = None
+    model_checksum: Optional[str] = None
+    backend: Optional[str] = None
+    execution_provider: Optional[str] = None
+    scale_native: int = 1
+    scale_requested: int = 1
+    scale_adapter: Optional[str] = None
+    post_processing_applied: list[str] = field(default_factory=list)
+    fallback_applied: Optional[str] = None
+    final_output_source: Optional[str] = None
+
+
+@dataclass
+class PipelineArtifacts:
+    input_image: Optional[ArtifactRecord] = None
+    baseline_bicubic: Optional[ArtifactRecord] = None
+    baseline_lanczos: Optional[ArtifactRecord] = None
+    raw_model_output: Optional[ArtifactRecord] = None
+    scale_adapted_output: Optional[ArtifactRecord] = None
+    postprocessed_output: Optional[ArtifactRecord] = None
+    face_safe_output: Optional[ArtifactRecord] = None
+    final_user_output: Optional[ArtifactRecord] = None
+    lineage: LineageMetadata = field(default_factory=LineageMetadata)
+
+
+@dataclass
+class ResearchOptions:
+    enabled: bool = False
+    preserve_intermediate: bool = False
+    disable_quality_gate: bool = False
+    disable_postprocessing: bool = False
+    disable_face_safe_processing: bool = False
+    disable_fallback: bool = False
+    strict_model: bool = False
+    fail_on_model_fallback: bool = False
+    fail_on_resize_fallback: bool = False
+    fail_on_fallback: bool = False
+    deterministic: bool = False
+    seed: Optional[int] = None
+    experiment_id: str = "default_exp"
+    run_id: str = "default_run"
+    output_root: Optional[Path] = None
+    
+    # Portrait Ablation Study Overrides
+    ablation_face_safe_enabled: Optional[bool] = None
+    ablation_baseline_weight: Optional[float] = None
+    ablation_ai_weight: Optional[float] = None
+    ablation_skin_mask_enabled: Optional[bool] = None
+    ablation_eye_region_enhancement_enabled: Optional[bool] = None
+    ablation_sharpening_enabled: Optional[bool] = None
+    ablation_anti_plastic_guard_enabled: Optional[bool] = None

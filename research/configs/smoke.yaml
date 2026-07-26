@@ -1,0 +1,24 @@
+# Tier 1: Functional Smoke Test
+# Goal: Ensure pipeline works end-to-end without crashing.
+# Rule: Never use this to make scientific claims about AI quality.
+name: smoke_test
+description: "Tier 1: Functional smoke test using internal development samples"
+
+dataset:
+  manifest: research/datasets/internal_manifest.csv
+  split: development
+
+execution:
+  scales:
+    - 2
+  degradations:
+    - bicubic
+  models:
+    - edsr
+    - realesrgan_photo
+    
+  options:
+    strict_model: true
+    fail_on_fallback: true
+    deterministic: true
+    seed: 42

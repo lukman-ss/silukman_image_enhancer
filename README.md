@@ -1,6 +1,24 @@
 # Silukman Image Enhancer
 
+<!--
+  Metadata source: paper/metadata.yaml
+  Author: Lukman, Lukman
+  Version: v1.1.1 | Release: 2026-07-25
+  Zenodo DOI: 10.5281/zenodo.21543303
+  Repository: https://github.com/lukman-ss/silukman_image_enhancer
+  DO NOT edit title, version, or repository URL here independently.
+  Run paper/validate_metadata.py to verify consistency.
+-->
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21543303.svg)](https://doi.org/10.5281/zenodo.21543303)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-v1.1.1-blue.svg)](https://github.com/lukman-ss/silukman_image_enhancer/releases/tag/v1.1.1)
+
 A local-first desktop image enhancement pipeline with preset routing, backend/model selection, quality-gated export validation, fallback prevention, and transparent baseline-aware reporting.
+
+**Author**: Lukman, Lukman &nbsp;|&nbsp; **License**: MIT &nbsp;|&nbsp; **Version**: v1.1.1 &nbsp;|&nbsp; **Released**: 2026-07-25
+
+> **Cite this software**: Lukman, L. (2026). *Silukman Image Enhancer: A Local-First Image Enhancement Pipeline with Safety-Aware Fallback and Quality-Gated Export Validation* (v1.1.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.21543303
 
 ---
 

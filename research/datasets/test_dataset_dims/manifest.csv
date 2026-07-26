@@ -1,0 +1,3 @@
+image_id,source_id,category,HR_path,LR_path,scale,degradation,degradation_parameters,seed,width,height,HR_checksum,LR_checksum,source_url,creator,source_license,redistribution_permission,local_modifications
+img1,,,hr/img1.png,lr/img1.png,2,gaussian_noise,"{""std"": 0.05}",42,50,50,df4cba4d48f93433cc8fe93c4d71a1705767808f63b83faf337def63a46458ea,8a10265c8b09a9d85d5e0fffa1db3c8fd81820f63e879f814e0c2ef3c8f33231,,,,,
+img2,,,hr/img2.png,lr/img2.jpg,2,jpeg,"{""quality"": 80}",100,50,50,6e1c3fda22750ea7746ba51c3daf3c14f88fbac765600d2960d124bee269f92b,d2c2243ecf80e4279e7c52e4c16ad104b13eba2b977c57bae0fa10949ec4a824,,,,,

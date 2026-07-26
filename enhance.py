@@ -18,6 +18,7 @@ from app.models import (
     Operation,
     OperationType,
     OutputFormat,
+    ResearchOptions,
     OverwriteMode,
     Preset,
     ProcessingMode,
@@ -186,6 +187,18 @@ def _fallback_resize_config(scale: int, backend: str) -> tuple[str, str, dict]:
 
 
 def enhance(args: argparse.Namespace) -> dict:
+    if getattr(args, "deterministic", False) or getattr(args, "seed", None) is not None:
+        import numpy as np
+        seed_val = getattr(args, "seed", 42)
+        if seed_val is None:
+            seed_val = 42
+        np.random.seed(seed_val)
+        try:
+            import torch
+            torch.manual_seed(seed_val)
+        except ImportError:
+            pass
+
     source = Path(args.input)
     output = Path(args.output)
     image = _read_image(source)
@@ -227,10 +240,30 @@ def enhance(args: argparse.Namespace) -> dict:
             has_faces=analysis_result.has_faces,
         )
     processing_mode = ProcessingMode(args.processing_mode)
+    
+    research_options = ResearchOptions(
+        enabled=getattr(args, "research_mode", False),
+        preserve_intermediate=getattr(args, "preserve_intermediate", False),
+        disable_quality_gate=getattr(args, "disable_quality_gate", False),
+        disable_postprocessing=getattr(args, "disable_postprocessing", False),
+        disable_face_safe_processing=getattr(args, "disable_face_safe_processing", False),
+        disable_fallback=getattr(args, "disable_fallback", False),
+        strict_model=getattr(args, "strict_model", False),
+        fail_on_fallback=getattr(args, "fail_on_fallback", False),
+        deterministic=getattr(args, "deterministic", False),
+        seed=getattr(args, "seed", None),
+        experiment_id=getattr(args, "experiment_id", "default_exp"),
+        run_id=getattr(args, "run_id", "default_run"),
+        output_root=Path(getattr(args, "research_output", "research/outputs"))
+    )
+
     fallback_allowed = (
         processing_mode in {ProcessingMode.RESIZE_ONLY, ProcessingMode.PREVIEW}
         or not args.strict_ai_mode
     )
+    if research_options.enabled and research_options.disable_fallback:
+        fallback_allowed = False
+
 
     try:
         model_path, backend_type, config = select_model(
@@ -246,16 +279,26 @@ def enhance(args: argparse.Namespace) -> dict:
         )
         backend = _backend_from_config(backend_type, model_path, config)
         selected_preset = replace(preset, model_id=str(config.get("model_id") or preset.model_id))
-        pipeline = Pipeline(selected_preset, backend)
-        result = pipeline.process(
+        
+        if research_options.enabled and research_options.strict_model:
+            requested = config.get("model_requested")
+            actual = config.get("model_actual")
+            if requested and actual and requested != actual:
+                raise RuntimeError(f"Strict model enforcement failed: requested {requested}, got {actual}")
+                
+        pipeline = Pipeline(selected_preset, backend, research_options=research_options)
+        pipeline_artifacts = pipeline.process_with_artifacts(
             image,
             _tile_config_for_preset(args.preset),
         )
+        result = pipeline_artifacts.final_user_output.data
     except Exception as exc:  # noqa: BLE001
         if not fallback_allowed:
             raise AIModelUnavailableError(
                 "AI enhancer model failed. Resize fallback disabled for High Quality."
             ) from exc
+        if research_options.enabled and research_options.fail_on_fallback:
+            raise RuntimeError("Fallback triggered, but fail_on_fallback is active.") from exc
         model_path, backend_type, config = _fallback_resize_config(args.scale, args.backend)
         config["fallback"] = True
         config["is_real_enhancer"] = False
@@ -267,11 +310,12 @@ def enhance(args: argparse.Namespace) -> dict:
             enhancement_mode=preset.enhancement_mode,
             description="Resize-only fallback after real enhancement failed.",
         )
-        pipeline = Pipeline(fallback_preset, backend)
-        result = pipeline.process(
+        pipeline = Pipeline(fallback_preset, backend, research_options=research_options)
+        pipeline_artifacts = pipeline.process_with_artifacts(
             image,
             _tile_config_for_preset("fast"),
         )
+        result = pipeline_artifacts.final_user_output.data
         preset = fallback_preset
         config.setdefault("notes", []).append(f"Real enhancement failed: {exc}")
 
@@ -388,6 +432,9 @@ def enhance(args: argparse.Namespace) -> dict:
         quality_report=quality_report,
         enhancement_meta=enhancement_meta,
         enforce_saved_validation=True,
+        pipeline_artifacts=pipeline_artifacts,
+        save_research_artifacts=getattr(args, "save_research_artifacts", False) or research_options.enabled,
+        research_options=research_options,
     )
 
     report_path = Path(args.report) if args.report else Path(str(saved_output) + ".report.json")
@@ -419,6 +466,23 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--strict-ai-mode", dest="strict_ai_mode", action="store_true", default=True)
     parser.add_argument("--no-strict-ai-mode", dest="strict_ai_mode", action="store_false")
+    parser.add_argument("--save-research-artifacts", action="store_true", help="Opt-in to save intermediate pipeline artifacts")
+    
+    # Research Mode options
+    parser.add_argument("--research-mode", action="store_true", help="Enable research benchmark mode")
+    parser.add_argument("--preserve-intermediate", action="store_true", help="Save intermediate arrays in RAM instead of clearing")
+    parser.add_argument("--disable-quality-gate", action="store_true", help="Skip quality gate fallback")
+    parser.add_argument("--disable-postprocessing", action="store_true", help="Skip detail/noise post-processing")
+    parser.add_argument("--disable-face-safe-processing", action="store_true", help="Skip face-safe blending")
+    parser.add_argument("--disable-fallback", action="store_true", help="Disable fallback resizing entirely")
+    parser.add_argument("--strict-model", action="store_true", help="Fail if requested model is unavailable")
+    parser.add_argument("--fail-on-fallback", action="store_true", help="Fail instead of falling back")
+    parser.add_argument("--deterministic", action="store_true", help="Enforce deterministic execution")
+    parser.add_argument("--seed", type=int, default=None, help="Random seed for determinism")
+    parser.add_argument("--experiment-id", type=str, default="default_exp")
+    parser.add_argument("--run-id", type=str, default="default_run")
+    parser.add_argument("--research-output", type=str, default="research/outputs")
+    
     return parser
 
 

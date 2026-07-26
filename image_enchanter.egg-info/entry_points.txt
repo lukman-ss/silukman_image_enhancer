@@ -1,0 +1,3 @@
+[console_scripts]
+image-enchanter = main:main
+image-enhance = enhance:main

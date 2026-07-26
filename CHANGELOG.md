@@ -2,6 +2,27 @@
 
 All notable changes to the Silukman Image Enhancer project will be documented in this file.
 
+## [1.1.1] - 2026-07-25
+
+### Added
+- **Research Audit**: Audited `paper/preprint.md` against actual benchmark data in `experiments/benchmark_summary.csv`; removed all unsubstantiated claims.
+- **Verified Bibliography**: Created `paper/references.bib` with 13 entries (DOIs verified against primary sources). Replaced all placeholder references in preprint with `[@key]` Pandoc citation format.
+- **Metadata Single Source**: Created `paper/metadata.yaml` as single source of truth for author, version, DOI, keywords, and abstract. Synchronized to `CITATION.cff`, `README.md`, `ARTIFACT.md`, `paper/zenodo_metadata.json`, and `CHANGELOG.md`.
+- **Zenodo Archive**: Software artifact archived at Zenodo (DOI: 10.5281/zenodo.21543303).
+- **Validation Scripts**: Added `paper/validate_references.py` (citation consistency) and `paper/validate_metadata.py` (cross-file metadata consistency).
+- **New Preprint Sections**: Added Research Questions, Threats to Validity, Ethical and Licensing Considerations, Artifact Availability, Data Availability, Reproducibility, Failure Cases, and Negative Results.
+- **Performance Benchmark**: Added `research/benchmark_performance.py` for instrumented pipeline profiling.
+- **Statistical Analysis**: Added `research/analysis/statistics.py` for paired t-test, Wilcoxon, Cohen's d, and FDR correction.
+- **Comparison Grid Generator**: Added `research/scripts/generate_comparison_grid.py` for PNG grid/contact sheet output.
+- **Paper Assets Generator**: Added `research/scripts/generate_paper_assets.py` for table and figure generation from JSON reports.
+
+### Changed
+- **CITATION.cff**: Updated version to v1.1.1, release date to 2026-07-25, added Zenodo DOI, added `preferred-citation` block.
+- **README.md**: Added DOI badge, version badge, citation notice, and metadata header.
+- **ARTIFACT.md**: Added full author metadata table, Zenodo DOI, null preprint DOI placeholder, and citation block.
+
+---
+
 ## [1.0.0] - 2026-05-23
 
 ### Added

@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "image_id": "img1",
+      "hr_source": "C:\\Users\\lukma\\AppData\\Local\\Temp\\pytest-of-lukma\\pytest-21\\test_degradation_generator_alp0\\source_images\\test_img.png",
+      "scale": 2,
+      "degradation": "gaussian_noise",
+      "degradation_parameters": {
+        "std": 0.05
+      },
+      "seed": 42
+    },
+    {
+      "image_id": "img2",
+      "hr_source": "C:\\Users\\lukma\\AppData\\Local\\Temp\\pytest-of-lukma\\pytest-21\\test_degradation_generator_alp0\\source_images\\test_alpha.png",
+      "scale": 2,
+      "degradation": "jpeg",
+      "degradation_parameters": {
+        "quality": 80
+      },
+      "seed": 100
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+image_id,input_path,reference_path,category,degradation_type,degradation_parameters
+img_portrait_001,samples/input/silukman_test_001_portrait.png,samples/reference_original/silukman_test_001_portrait.png,portrait,jpeg_compression,"{""quality"": 40}"
+img_night_002,samples/input/silukman_test_002_night_street.png,samples/reference_original/silukman_test_002_night_street.png,night_street,none,
+img_product_004,samples/input/silukman_test_004_product.png,samples/reference_original/silukman_test_004_product.png,product,blur,"{""sigma"": 1.5}"

@@ -1,0 +1,92 @@
+{
+  "identity": {
+    "schema_version": "1.0.0",
+    "experiment_id": "test_fail",
+    "run_id": "run_fail1",
+    "timestamp_utc": "2026-07-25T03:49:54.949630+00:00",
+    "git_commit": "18e91456f20d073a0f289022e40eaee21bbdcd0e",
+    "git_dirty": true,
+    "config_hash": "abc",
+    "seed": 42
+  },
+  "input": {
+    "image_id": "img1",
+    "input_path": "samples/input/fake.png",
+    "input_sha256": "",
+    "reference_path": null,
+    "reference_sha256": null,
+    "declared_category": "photo",
+    "detected_category": null,
+    "width": 0,
+    "height": 0,
+    "color_mode": "RGB",
+    "has_alpha": false,
+    "degradation_type": "blur",
+    "degradation_parameters": null,
+    "requested_scale": 2
+  },
+  "routing": {
+    "requested_preset": "invalid_preset",
+    "resolved_preset": "invalid_preset",
+    "routing_strategy": "explicit",
+    "routing_reason": "failed preflight",
+    "candidate_models": [
+      "auto"
+    ],
+    "selected_model": "auto",
+    "category_validation_result": null
+  },
+  "execution": {
+    "requested_model": "auto",
+    "actual_model": "auto",
+    "model_sha256": null,
+    "requested_backend": "onnx_cpu",
+    "actual_backend": "onnx_cpu",
+    "execution_provider": "unknown",
+    "native_model_scale": 2,
+    "scale_adapter": null,
+    "strict_model_match": false,
+    "fallback_attempted": false
+  },
+  "artifacts": {
+    "baseline_bicubic_path": null,
+    "baseline_lanczos_path": null,
+    "raw_model_output_path": null,
+    "scale_adapted_output_path": null,
+    "postprocessed_output_path": null,
+    "face_safe_output_path": null,
+    "final_user_output_path": null,
+    "final_output_source": null,
+    "artifact_lineage": {}
+  },
+  "decisions": {
+    "quality_gate_enabled": true,
+    "quality_gate_verdict": "FAIL",
+    "fallback_enabled": true,
+    "fallback_used": false,
+    "fallback_reason": "\"Preset 'invalid_preset' not found. Available presets: Fast Upscale, Natural Photo, Balanced HD, Strong Detail, Product HD, Building / Texture HD, Repair + Upscale, Portrait HD, Photo Detail, High Quality, Text Safe, Text Sharp, Anime Clean, Photo Natural, Compressed Recovery, Compressed WhatsApp Repair, Portrait Natural, Portrait Beautify, Photo Enhance, Product Detail, Text/Object Sharp, Auto Best, Old Photo Gentle, Transparent Asset\""
+  },
+  "performance": {
+    "model_load_ms": null,
+    "warmup_ms": null,
+    "inference_ms": null,
+    "scale_adapter_ms": null,
+    "postprocessing_ms": null,
+    "face_processing_ms": null,
+    "quality_gate_ms": null,
+    "export_ms": null,
+    "total_ms": null,
+    "peak_ram_mb": null,
+    "peak_vram_mb": null
+  },
+  "metrics": {
+    "final_user_output": {
+      "psnr": null,
+      "ssim": null,
+      "niqe": null,
+      "brisque": null,
+      "clip_iqa": null,
+      "error": "\"Preset 'invalid_preset' not found. Available presets: Fast Upscale, Natural Photo, Balanced HD, Strong Detail, Product HD, Building / Texture HD, Repair + Upscale, Portrait HD, Photo Detail, High Quality, Text Safe, Text Sharp, Anime Clean, Photo Natural, Compressed Recovery, Compressed WhatsApp Repair, Portrait Natural, Portrait Beautify, Photo Enhance, Product Detail, Text/Object Sharp, Auto Best, Old Photo Gentle, Transparent Asset\""
+    }
+  }
+}

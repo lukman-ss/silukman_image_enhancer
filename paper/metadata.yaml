@@ -1,0 +1,71 @@
+# paper/metadata.yaml
+# Single source of truth for research metadata.
+# All other files (CITATION.cff, README, ARTIFACT.md, preprint, etc.)
+# are validated against this file by paper/validate_metadata.py
+#
+# DO NOT edit author names, version, title, DOI, or repository URL
+# in any other file without updating this file first.
+
+# ── Identity ──────────────────────────────────────────────────────────────────
+title: "Silukman Image Enhancer: A Local-First Image Enhancement Pipeline with Safety-Aware Fallback and Quality-Gated Export Validation"
+version: "1.1.1"
+release_date: "2026-07-25"
+license: "MIT"
+
+# ── Authors ───────────────────────────────────────────────────────────────────
+authors:
+  - family_names: "Lukman"
+    given_names: "Lukman"
+    # ORCID: not yet registered — obtain at https://orcid.org/register
+    orcid: null
+    affiliation: null
+    corresponding: true
+    # email: optional — add only if author consents to public disclosure
+    email: null
+
+# ── Repository ────────────────────────────────────────────────────────────────
+repository_url: "https://github.com/lukman-ss/silukman_image_enhancer"
+repository_tag: "v1.1.1"
+
+# ── Identifiers ───────────────────────────────────────────────────────────────
+# Zenodo DOI is real and has been published at https://zenodo.org/records/21543303
+zenodo_doi: "10.5281/zenodo.21543303"
+zenodo_url: "https://zenodo.org/records/21543303"
+zenodo_concept_doi: null   # set after concept DOI is available from Zenodo
+
+# Preprint DOI — not yet submitted; leave as null until published
+preprint_doi: null
+preprint_url: null
+
+# ── Classification ────────────────────────────────────────────────────────────
+resource_type: "software"
+programming_language: "Python"
+programming_language_version: "3.10+"
+operating_system: "Microsoft Windows 10/11 (64-bit)"
+keywords:
+  - "super-resolution"
+  - "onnx-runtime"
+  - "directml"
+  - "image-quality-assessment"
+  - "local-first-ai"
+  - "software-artifact"
+
+# ── Abstract ──────────────────────────────────────────────────────────────────
+abstract: >-
+  A local-first, privacy-preserving desktop image enhancement pipeline featuring
+  preset-based routing, automated backend/model selection, quality-gated export
+  validation, fallback prevention, and transparent baseline-aware reporting.
+  The pipeline incorporates ONNX Runtime with DirectML GPU acceleration, overlap
+  tiled inference, face-safe regional blending, and a heuristic export quality
+  gate that suppresses AI outputs failing to exceed standard interpolation baselines.
+
+# ── Related Identifiers ───────────────────────────────────────────────────────
+related_identifiers:
+  - relation: "isSupplementTo"
+    identifier: "https://github.com/lukman-ss/silukman_image_enhancer/tree/v1.1.1"
+    scheme: "url"
+    resource_type: "software"
+  - relation: "isVersionOf"
+    identifier: "https://zenodo.org/records/21543303"
+    scheme: "url"
+    resource_type: "software"

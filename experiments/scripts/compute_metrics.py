@@ -58,8 +58,8 @@ def calculate_psnr(img1_path: Path, img2_path: Path) -> float:
 
 
 def calculate_ssim(img1_path: Path, img2_path: Path) -> str | float:
+    from skimage.metrics import structural_similarity as ssim
     try:
-        from skimage.metrics import structural_similarity as ssim
         with Image.open(img1_path) as img1, Image.open(img2_path) as img2:
             if img1.size != img2.size:
                 img2 = img2.resize(img1.size, Image.Resampling.BICUBIC)
@@ -67,8 +67,6 @@ def calculate_ssim(img1_path: Path, img2_path: Path) -> str | float:
             arr2 = np.array(img2.convert("L"))
             score, _ = ssim(arr1, arr2, full=True)
             return round(float(score), 4)
-    except ImportError:
-        return "NOT_AVAILABLE"
     except Exception as e:
         print(f"[-] SSIM calculation failed between {img1_path.name} and {img2_path.name}: {e}")
         return "NOT_AVAILABLE"

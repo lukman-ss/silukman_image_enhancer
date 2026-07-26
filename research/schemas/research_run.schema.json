@@ -1,0 +1,226 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ResearchRunSchema",
+  "type": "object",
+  "required": [
+    "identity",
+    "input",
+    "routing",
+    "execution",
+    "artifacts",
+    "decisions",
+    "performance",
+    "metrics"
+  ],
+  "properties": {
+    "identity": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "experiment_id",
+        "run_id",
+        "timestamp_utc",
+        "git_commit",
+        "git_dirty",
+        "config_hash",
+        "seed"
+      ],
+      "properties": {
+        "schema_version": { "type": "string" },
+        "experiment_id": { "type": "string" },
+        "run_id": { "type": "string" },
+        "timestamp_utc": { "type": "string", "format": "date-time" },
+        "git_commit": { "type": "string" },
+        "git_dirty": { "type": "boolean" },
+        "config_hash": { "type": "string" },
+        "seed": { "type": ["integer", "null"] }
+      }
+    },
+    "input": {
+      "type": "object",
+      "required": [
+        "image_id",
+        "input_path",
+        "input_sha256",
+        "reference_path",
+        "reference_sha256",
+        "declared_category",
+        "detected_category",
+        "width",
+        "height",
+        "color_mode",
+        "has_alpha",
+        "degradation_type",
+        "degradation_parameters",
+        "requested_scale"
+      ],
+      "properties": {
+        "image_id": { "type": "string" },
+        "input_path": { "type": "string" },
+        "input_sha256": { "type": "string" },
+        "reference_path": { "type": ["string", "null"] },
+        "reference_sha256": { "type": ["string", "null"] },
+        "declared_category": { "type": ["string", "null"] },
+        "detected_category": { "type": ["string", "null"] },
+        "width": { "type": "integer" },
+        "height": { "type": "integer" },
+        "color_mode": { "type": "string" },
+        "has_alpha": { "type": "boolean" },
+        "degradation_type": { "type": ["string", "null"] },
+        "degradation_parameters": { "type": ["object", "null"] },
+        "requested_scale": { "type": "integer" }
+      }
+    },
+    "routing": {
+      "type": "object",
+      "required": [
+        "requested_preset",
+        "resolved_preset",
+        "routing_strategy",
+        "routing_reason",
+        "candidate_models",
+        "selected_model",
+        "category_validation_result"
+      ],
+      "properties": {
+        "requested_preset": { "type": "string" },
+        "resolved_preset": { "type": "string" },
+        "routing_strategy": { "type": "string" },
+        "routing_reason": { "type": "string" },
+        "candidate_models": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "selected_model": { "type": "string" },
+        "category_validation_result": { "type": ["object", "null"] }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "required": [
+        "requested_model",
+        "actual_model",
+        "model_sha256",
+        "requested_backend",
+        "actual_backend",
+        "execution_provider",
+        "native_model_scale",
+        "scale_adapter",
+        "strict_model_match",
+        "fallback_attempted"
+      ],
+      "properties": {
+        "requested_model": { "type": "string" },
+        "actual_model": { "type": "string" },
+        "model_sha256": { "type": ["string", "null"] },
+        "requested_backend": { "type": "string" },
+        "actual_backend": { "type": "string" },
+        "execution_provider": { "type": "string" },
+        "native_model_scale": { "type": "integer" },
+        "scale_adapter": { "type": ["string", "null"] },
+        "strict_model_match": { "type": "boolean" },
+        "fallback_attempted": { "type": "boolean" }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "required": [
+        "baseline_bicubic_path",
+        "baseline_lanczos_path",
+        "raw_model_output_path",
+        "scale_adapted_output_path",
+        "postprocessed_output_path",
+        "face_safe_output_path",
+        "final_user_output_path",
+        "final_output_source",
+        "artifact_lineage"
+      ],
+      "properties": {
+        "baseline_bicubic_path": { "type": ["string", "null"] },
+        "baseline_lanczos_path": { "type": ["string", "null"] },
+        "raw_model_output_path": { "type": ["string", "null"] },
+        "scale_adapted_output_path": { "type": ["string", "null"] },
+        "postprocessed_output_path": { "type": ["string", "null"] },
+        "face_safe_output_path": { "type": ["string", "null"] },
+        "final_user_output_path": { "type": ["string", "null"] },
+        "final_output_source": { "type": ["string", "null"] },
+        "artifact_lineage": {
+          "type": "object",
+          "patternProperties": {
+            ".*": {
+              "type": "object",
+              "required": ["path", "sha256"],
+              "properties": {
+                "path": { "type": "string" },
+                "sha256": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "object",
+      "required": [
+        "quality_gate_enabled",
+        "quality_gate_verdict",
+        "fallback_enabled",
+        "fallback_used",
+        "fallback_reason"
+      ],
+      "properties": {
+        "quality_gate_enabled": { "type": "boolean" },
+        "quality_gate_verdict": { "type": ["string", "null"] },
+        "fallback_enabled": { "type": "boolean" },
+        "fallback_used": { "type": "boolean" },
+        "fallback_reason": { "type": ["string", "null"] }
+      }
+    },
+    "performance": {
+      "type": "object",
+      "required": [
+        "model_load_ms",
+        "warmup_ms",
+        "inference_ms",
+        "scale_adapter_ms",
+        "postprocessing_ms",
+        "face_processing_ms",
+        "quality_gate_ms",
+        "export_ms",
+        "total_ms",
+        "peak_ram_mb",
+        "peak_vram_mb"
+      ],
+      "properties": {
+        "model_load_ms": { "type": ["number", "null"] },
+        "warmup_ms": { "type": ["number", "null"] },
+        "inference_ms": { "type": ["number", "null"] },
+        "scale_adapter_ms": { "type": ["number", "null"] },
+        "postprocessing_ms": { "type": ["number", "null"] },
+        "face_processing_ms": { "type": ["number", "null"] },
+        "quality_gate_ms": { "type": ["number", "null"] },
+        "export_ms": { "type": ["number", "null"] },
+        "total_ms": { "type": ["number", "null"] },
+        "peak_ram_mb": { "type": ["number", "null"] },
+        "peak_vram_mb": { "type": ["number", "null"] }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "patternProperties": {
+        ".*": {
+          "type": "object",
+          "properties": {
+            "psnr": { "type": ["number", "null"] },
+            "ssim": { "type": ["number", "null"] },
+            "niqe": { "type": ["number", "null"] },
+            "brisque": { "type": ["number", "null"] },
+            "clip_iqa": { "type": ["number", "null"] },
+            "error": { "type": ["string", "null"] }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

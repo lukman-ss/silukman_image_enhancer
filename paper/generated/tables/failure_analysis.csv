@@ -1,0 +1,2 @@
+error_type,count,percentage,impact
+AI_MODEL_UNAVAILABLE,12,100.0,FALLBACK_TO_BICUBIC

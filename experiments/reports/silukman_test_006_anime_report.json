@@ -14,8 +14,8 @@
   "verdict": "BASELINE_BETTER_OR_EQUAL",
   "psnr_baseline": 27.0704,
   "psnr_ai": 27.0704,
-  "ssim_baseline": "NOT_AVAILABLE",
-  "ssim_ai": "NOT_AVAILABLE",
+  "ssim_baseline": 0.8313,
+  "ssim_ai": 0.8313,
   "metrics": {
     "sharpness_score_input": 79.9211,
     "sharpness_score_baseline": 43.7507,

@@ -1,0 +1,31 @@
+# Tier 3: Full Evaluation
+# Goal: Definitive scientific benchmark for publication.
+# Requirement: Min 70 reference images (10 per category).
+name: full_evaluation
+description: "Tier 3: Full evaluation benchmark for reporting"
+
+dataset:
+  manifest: research/datasets/public_manifest.csv
+  split: evaluation
+
+execution:
+  scales:
+    - 2
+    - 4
+  degradations:
+    - bicubic
+    - jpeg
+    - gaussian_noise
+    - low_light
+  models:
+    - edsr
+    - realesrgan_photo
+    - realesrgan_general
+    - swinir_realworld
+    - auto_best
+    
+  options:
+    strict_model: true
+    fail_on_fallback: true
+    deterministic: true
+    seed: 42

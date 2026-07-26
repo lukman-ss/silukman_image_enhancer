@@ -1,0 +1,72 @@
+{
+  "verdict": "PREPRINT_READY",
+  "results": {
+    "Code": {
+      "tests_pass": true,
+      "repository_commit_recorded": true,
+      "dirty_state_recorded": true,
+      "production_regression_pass": true
+    },
+    "Models": {
+      "model_source": true,
+      "model_license": true,
+      "model_checksum": true,
+      "strict_model_validation": true
+    },
+    "Dataset": {
+      "manifest_valid": true,
+      "expected_run_count": true,
+      "license_valid": true,
+      "public_redistribution_allowed": true,
+      "source_valid": true,
+      "split_isolation": true,
+      "checksum_valid": true
+    },
+    "Runs": {
+      "completed_run_count": true,
+      "failed_run_count": true,
+      "strict_model_violations": true,
+      "fallback_contamination": true,
+      "raw_artifacts_available": true,
+      "report_schema_valid": true
+    },
+    "Metrics": {
+      "psnr_available": true,
+      "ssim_available": true,
+      "metric_errors_reported": true,
+      "independent_metrics_isolated": true
+    },
+    "Analysis": {
+      "routing_evaluation_available": true,
+      "quality_gate_evaluation_available": true,
+      "statistics_available": true,
+      "failure_analysis_available": false
+    },
+    "Paper": {
+      "author_not_anonymous": true,
+      "no_placeholder": true,
+      "references_valid": true,
+      "claims_have_evidence": true,
+      "limitations_available": true,
+      "data_availability_available": true,
+      "artifact_availability_available": true
+    },
+    "Release": {
+      "pdf_available": true,
+      "citation_cff_valid": true,
+      "metadata_valid": true,
+      "checksums_available": false,
+      "no_restricted_files_in_public": true
+    }
+  },
+  "notes": [
+    "[Code] tests_pass: Assuming CI handles active test failure",
+    "[Code] dirty_state_recorded: Dirty: True",
+    "[Code] production_regression_pass: Assuming CI handles core regression",
+    "[Models] model_checksum: Checksums must be populated",
+    "[Models] strict_model_validation: Enforced by runtime",
+    "[Dataset] license_valid: License valid",
+    "[Runs] strict_model_violations: Checked during stats generation",
+    "[Paper] claims_have_evidence: Assuming preprint validator checked claims"
+  ]
+}

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from app.models import Operation, OperationType, Preset, TileConfig
+from app.models import Operation, OperationType, Preset, TileConfig, PipelineArtifacts, ArtifactRecord, LineageMetadata, ResearchOptions
 from inference.base import BackendInterface
 
 try:
@@ -306,12 +306,53 @@ class Pipeline:
         denoise → deblur → artifact_reduction → upscale → sharpen → edge_enhancement
     """
 
-    def __init__(self, preset: Preset, backend: BackendInterface) -> None:
+    def __init__(self, preset: Preset, backend: BackendInterface, research_options=None) -> None:
         self.preset = preset
         self.backend = backend
+        self.research_options = research_options
         self.last_performance_adapter: dict = {"used": False}
         self.last_tiling: dict = {"used": False}
         self._fast_resize_active = False
+
+    def _create_record(self, stage_name: str, data: np.ndarray, source_stage: str = None) -> "ArtifactRecord":
+        h, w = data.shape[:2]
+        color_mode = "RGBA" if data.ndim == 3 and data.shape[2] == 4 else "RGB" if data.ndim == 3 else "GRAY"
+        return ArtifactRecord(
+            stage_name=stage_name,
+            width=w,
+            height=h,
+            color_mode=color_mode,
+            has_alpha=(color_mode == "RGBA"),
+            source_stage=source_stage,
+            data=data.copy()
+        )
+
+    def process_with_artifacts(self, image: np.ndarray, tile_config: TileConfig | None = None, progress_callback=None) -> PipelineArtifacts:
+        self.current_artifacts = PipelineArtifacts()
+        self.current_artifacts.lineage.model_used = getattr(self.preset, "model_id", "unknown")
+        self.current_artifacts.lineage.backend = getattr(self.backend, "backend_type", "unknown")
+        self.current_artifacts.lineage.execution_provider = getattr(self.backend, "provider_used", "unknown")
+        self.current_artifacts.lineage.scale_native = self._native_scale()
+        self.current_artifacts.lineage.scale_requested = self._output_scale()
+        
+        adapter = self._scale_adapter()
+        if adapter.get("used"):
+            self.current_artifacts.lineage.scale_adapter = str(adapter.get("downscale_method", "unknown"))
+            
+        self.current_artifacts.input_image = self._create_record("input_image", image)
+        
+        final_array = self.process(image, tile_config, progress_callback)
+        
+        # Ensure it's numpy array for the final record (process can return PIL if input was PIL, but we passed np.ndarray)
+        self.current_artifacts.final_user_output = self._create_record("final_user_output", final_array, "face_safe_output")
+        
+        if self.current_artifacts.raw_model_output is None:
+             self.current_artifacts.raw_model_output = ArtifactRecord(stage_name="raw_model_output", width=0, height=0, color_mode="", has_alpha=False, failure_reason="Not available in this routing path (e.g. fast resize or tiled)")
+             
+        artifacts = self.current_artifacts
+        self.current_artifacts = None
+        return artifacts
+
 
     def _is_directml_backend(self) -> bool:
         return getattr(self.backend, "backend_type", "unknown") == "onnx_directml"
@@ -362,7 +403,16 @@ class Pipeline:
         baseline = _resize_to_shape(source[:, :, :3], result.shape[0], result.shape[1], method="lanczos")
         baseline = _apply_mild_post_sharpen(baseline, strength=1.25, radius=0.60)
         ai_rgb = np.clip(result[:, :, :3], 0.0, 1.0).astype(np.float32)
-        blend = np.clip(baseline[:, :, :3] * 0.98 + ai_rgb * 0.02, 0.0, 1.0)
+        
+        baseline_weight = 0.98
+        ai_weight = 0.02
+        if self.research_options and self.research_options.enabled:
+            if self.research_options.ablation_baseline_weight is not None:
+                baseline_weight = self.research_options.ablation_baseline_weight
+            if self.research_options.ablation_ai_weight is not None:
+                ai_weight = self.research_options.ablation_ai_weight
+                
+        blend = np.clip(baseline[:, :, :3] * baseline_weight + ai_rgb * ai_weight, 0.0, 1.0)
         if result.shape[2] > 3:
             return np.concatenate([blend, result[:, :, 3:]], axis=2).astype(np.float32)
         return blend.astype(np.float32)
@@ -544,6 +594,9 @@ class Pipeline:
         return filtered_rgb.astype(np.float32)
 
     def _uses_face_safe_postprocess(self) -> bool:
+        if self.research_options and self.research_options.enabled:
+            if self.research_options.ablation_face_safe_enabled is not None:
+                return self.research_options.ablation_face_safe_enabled
         post_config = getattr(self.preset, "post_processing_config", None)
         if post_config is not None and bool(getattr(post_config, "face_protection", False)):
             return True
@@ -647,6 +700,16 @@ class Pipeline:
         skin = masks["skin"][:, :, np.newaxis]
         features = masks["features"][:, :, np.newaxis]
         hair = masks["hair"][:, :, np.newaxis]
+        
+        if self.research_options and self.research_options.enabled:
+            if self.research_options.ablation_skin_mask_enabled == False:
+                skin = np.zeros_like(skin)
+            if self.research_options.ablation_eye_region_enhancement_enabled == False:
+                features = np.zeros_like(features)
+            # ablation_anti_plastic_guard_enabled refers to the blending of skin with original
+            if self.research_options.ablation_anti_plastic_guard_enabled == False:
+                skin = np.zeros_like(skin) # Disable skin protection entirely
+                
         non_skin = np.clip(1.0 - skin, 0.0, 1.0)
         if not np.any(skin) and not np.any(features):
             return processed
@@ -657,6 +720,9 @@ class Pipeline:
         region_cfg = getattr(self.preset, "region_processing", {}) or {}
 
         def _region_strength(region: str, key: str, default: float) -> float:
+            if self.research_options and self.research_options.enabled:
+                if key == "sharpen" and self.research_options.ablation_sharpening_enabled == False:
+                    return 0.0
             data = region_cfg.get(region) if isinstance(region_cfg, dict) else None
             if isinstance(data, dict):
                 try:
@@ -863,7 +929,11 @@ class Pipeline:
                 
                 # Run AI inference
                 result = self.backend.run(result)
+                if getattr(self, 'current_artifacts', None) is not None:
+                    self.current_artifacts.raw_model_output = self._create_record("raw_model_output", result, "input_image")
                 result = self._adapt_scale_output(result, input_h, input_w)
+                if getattr(self, 'current_artifacts', None) is not None:
+                    self.current_artifacts.scale_adapted_output = self._create_record("scale_adapted_output", result, "raw_model_output")
                 
                 # Validate output dimensions
                 actual_h, actual_w = result.shape[:2]
@@ -891,7 +961,11 @@ class Pipeline:
                 # Apply mode-specific post-processing after AI upscale
                 # This is only applied for AI enhancement, not resize-only mode
                 result = self._apply_mode_specific_postprocess(result)
+                if getattr(self, 'current_artifacts', None) is not None:
+                    self.current_artifacts.postprocessed_output = self._create_record("postprocessed_output", result, "scale_adapted_output")
                 result = self._preserve_portrait_baseline(image, result)
+                if getattr(self, 'current_artifacts', None) is not None:
+                    self.current_artifacts.face_safe_output = self._create_record("face_safe_output", result, "postprocessed_output")
             else:
                 handler = _OP_HANDLERS.get(op.op_type)
                 if handler is not None:
@@ -925,7 +999,11 @@ class Pipeline:
         
         # Run AI inference
         result = self.backend.run(result)
+        if getattr(self, 'current_artifacts', None) is not None:
+            self.current_artifacts.raw_model_output = self._create_record("raw_model_output", result, "input_image")
         result = self._adapt_scale_output(result, input_h, input_w)
+        if getattr(self, 'current_artifacts', None) is not None:
+            self.current_artifacts.scale_adapted_output = self._create_record("scale_adapted_output", result, "raw_model_output")
         
         # Validate output dimensions
         actual_h, actual_w = result.shape[:2]
@@ -955,7 +1033,11 @@ class Pipeline:
         
         # Apply mode-specific post-processing based on enhancement mode
         result = self._apply_mode_specific_postprocess(result)
+        if getattr(self, 'current_artifacts', None) is not None:
+            self.current_artifacts.postprocessed_output = self._create_record("postprocessed_output", result, "scale_adapted_output")
         result = self._preserve_portrait_baseline(image, result)
+        if getattr(self, 'current_artifacts', None) is not None:
+            self.current_artifacts.face_safe_output = self._create_record("face_safe_output", result, "postprocessed_output")
 
         if alpha is not None:
             alpha = _resize_alpha(alpha, result.shape[:2])
@@ -1041,7 +1123,11 @@ class Pipeline:
         
         if apply_mode_after_merge:
             result = self._apply_mode_specific_postprocess(result)
+            if getattr(self, 'current_artifacts', None) is not None:
+                self.current_artifacts.postprocessed_output = self._create_record("postprocessed_output", result, "tiled_merge")
             result = self._preserve_portrait_baseline(work, result)
+            if getattr(self, 'current_artifacts', None) is not None:
+                self.current_artifacts.face_safe_output = self._create_record("face_safe_output", result, "postprocessed_output")
         
         if alpha is not None:
             alpha = _resize_alpha(alpha, result.shape[:2])

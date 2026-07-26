@@ -132,7 +132,12 @@ class Analyzer:
         if uint8.ndim == 2:
             return uint8
         if uint8.shape[2] == 4:
-            return cv2.cvtColor(uint8, cv2.COLOR_RGBA2GRAY)
+            # Composite over white background to preserve alpha edges
+            alpha = uint8[:, :, 3].astype(np.float32) / 255.0
+            rgb = uint8[:, :, :3].astype(np.float32)
+            bg = np.full_like(rgb, 255.0)
+            composited = (rgb * alpha[:, :, None] + bg * (1 - alpha[:, :, None])).astype(np.uint8)
+            return cv2.cvtColor(composited, cv2.COLOR_RGB2GRAY)
         if uint8.shape[2] == 3:
             return cv2.cvtColor(uint8, cv2.COLOR_RGB2GRAY)
         # Fallback: ambil channel pertama
@@ -281,11 +286,24 @@ class Analyzer:
         - Edge clean ratio (tepi bersih/tajam → anime atau text)
         - Gradient smoothness (gradien halus → anime)
         - Edge density (banyak tepi → text)
+        - High contrast region ratio
+        - Large uniform background ratio
+        - Stroke density (H/V)
+        - Edge orientation distribution
+        - Screenshot-like dimension cues
+        - Alpha presence
+        - OCR likelihood (optional)
         """
         try:
             import cv2
 
             uint8 = (np.clip(image, 0.0, 1.0) * 255).astype(np.uint8)
+            
+            # --- Screenshot & Alpha Cues ---
+            has_alpha = image.shape[-1] == 4
+            h_orig, w_orig = uint8.shape[:2]
+            aspect_ratio = max(h_orig, w_orig) / min(h_orig, w_orig)
+            is_screenshot_ratio = (1.7 < aspect_ratio < 1.8) or (2.1 < aspect_ratio < 2.2) # ~16:9 or ~19.5:9
 
             # Resize ke max 256×256 untuk efisiensi
             h, w = uint8.shape[:2]
@@ -357,17 +375,54 @@ class Analyzer:
             grad_std = float(np.std(sobel_mag))
             gradient_smoothness = 1.0 - float(np.clip(grad_std / 50.0, 0.0, 1.0))
 
+            # --- 5. Uniform Background Ratio ---
+            unique_vals, counts = np.unique(packed, return_counts=True)
+            max_count = counts.max() if len(counts) > 0 else 0
+            uniform_bg_ratio = max_count / total_pixels
+
+            # --- 6. Edge Orientation & Stroke Density ---
+            angles = np.arctan2(gy, gx) * 180 / np.pi
+            angles[angles < 0] += 180
+            edge_angles = angles[edges_canny > 0]
+            if len(edge_angles) > 0:
+                h_strokes = np.sum((edge_angles < 15) | (edge_angles > 165))
+                v_strokes = np.sum(np.abs(edge_angles - 90) < 15)
+                hv_stroke_ratio = (h_strokes + v_strokes) / len(edge_angles)
+            else:
+                hv_stroke_ratio = 0.0
+                
+            # --- 7. High Contrast Region Ratio ---
+            high_contrast_ratio = np.sum(sobel_mag > 100) / total_pixels
+            
+            # --- 8. OCR Likelihood (Optional) ---
+            ocr_text_length = 0
+            try:
+                import pytesseract
+                crop_y, crop_x = int(h_orig * 0.25), int(w_orig * 0.25)
+                crop_h, crop_w = int(h_orig * 0.5), int(w_orig * 0.5)
+                crop = uint8[crop_y:crop_y+crop_h, crop_x:crop_x+crop_w]
+                if crop.size > 0:
+                    text = pytesseract.image_to_string(crop)
+                    ocr_text_length = len([c for c in text if c.isalnum()])
+            except Exception:
+                pass
+
             # --- Klasifikasi ---
-            # Priority order: Text → Anime → Photo
+            text_score = 0.0
+            if edge_density > 0.05: text_score += 1.0
+            if hv_stroke_ratio > 0.6: text_score += 1.0
+            if uniform_bg_ratio > 0.5: text_score += 1.0
+            if has_alpha: text_score += 0.5
+            if is_screenshot_ratio: text_score += 0.5
+            if unique_ratio < 0.1: text_score += 0.5
+            if high_contrast_ratio > 0.02: text_score += 1.0
+            if ocr_text_length > 5: text_score += 3.0
+                
+            # Anti-text filters (natural scenes with lines)
+            if unique_ratio > 0.6: text_score -= 2.0
+            if sat_flatness < 0.2 and unique_ratio > 0.1: text_score -= 1.0
             
-            # Text: edge density tinggi (banyak tepi) DAN tidak terlalu banyak warna unik
-            # (text biasanya hitam-putih atau sedikit warna)
-            if edge_density > _EDGE_DENSITY_TEXT_RATIO and unique_ratio < 0.5:
-                return "text"
-            
-            # Text dengan edge density sedang tapi warna sangat sedikit (text hitam-putih)
-            # Edge density > 5% dan unique colors sangat sedikit → kemungkinan text
-            if edge_density > 0.05 and unique_ratio < 0.005:
+            if text_score >= 3.0:
                 return "text"
             
             # Anime: sedikit warna unik ATAU (saturasi flat + gradien halus + tepi bersih)

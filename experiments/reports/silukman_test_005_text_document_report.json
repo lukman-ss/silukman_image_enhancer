@@ -14,7 +14,7 @@
   "verdict": "AI_FAILED",
   "psnr_baseline": 25.0183,
   "psnr_ai": 0.0,
-  "ssim_baseline": "NOT_AVAILABLE",
+  "ssim_baseline": 0.6743,
   "ssim_ai": "NOT_AVAILABLE",
   "metrics": {
     "sharpness_score_input": 79.0708,

@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+from enum import Enum
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
@@ -58,22 +60,35 @@ def is_real_photo_type(image_type: str) -> bool:
     }
 
 
-def validate_preset_compatibility(
+class CompatibilityStatus(Enum):
+    OK = "ok"
+    WARNING = "warning"
+    REJECTED = "rejected"
+
+@dataclass
+class CompatibilityResult:
+    status: CompatibilityStatus
+    reason: str
+    detected_category: str
+    requested_preset: str
+
+def check_preset_compatibility(
     preset_name: str,
     image_type: str,
     *,
     has_faces: bool = False,
     force: bool = False,
-) -> None:
-    """Raise when a preset should not be used for a detected image type."""
-    if force:
-        return
-
+) -> CompatibilityResult:
+    """Return a CompatibilityResult indicating if the preset is safe for the detected image type."""
     detected = normalize_image_type(image_type, has_faces=has_faces)
+    
+    if force:
+        return CompatibilityResult(CompatibilityStatus.OK, "Forced by user", detected, preset_name)
+
     rules = load_preset_compatibility()
     rule = rules.get(preset_name)
     if rule is None:
-        return
+        return CompatibilityResult(CompatibilityStatus.OK, "No rules defined", detected, preset_name)
 
     blocked = set(rule.get("blocked_image_types") or [])
     allowed = set(rule.get("allowed_image_types") or [])
@@ -83,10 +98,25 @@ def validate_preset_compatibility(
         blocked_aliases.update({"real_photo", "photo"})
 
     if blocked_aliases & blocked:
-        raise IncompatiblePresetError(_message_for_block(preset_name, detected))
+        return CompatibilityResult(CompatibilityStatus.REJECTED, _message_for_block(preset_name, detected), detected, preset_name)
 
     if allowed and detected not in allowed:
-        raise IncompatiblePresetError(_message_for_block(preset_name, detected))
+        return CompatibilityResult(CompatibilityStatus.REJECTED, _message_for_block(preset_name, detected), detected, preset_name)
+
+    return CompatibilityResult(CompatibilityStatus.OK, "Compatible", detected, preset_name)
+
+
+def validate_preset_compatibility(
+    preset_name: str,
+    image_type: str,
+    *,
+    has_faces: bool = False,
+    force: bool = False,
+) -> None:
+    """Raise when a preset should not be used for a detected image type."""
+    result = check_preset_compatibility(preset_name, image_type, has_faces=has_faces, force=force)
+    if result.status == CompatibilityStatus.REJECTED:
+        raise IncompatiblePresetError(result.reason)
 
 
 def _message_for_block(preset_name: str, image_type: str) -> str:

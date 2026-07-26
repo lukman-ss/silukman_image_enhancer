@@ -1,0 +1,170 @@
+% references.bib
+% Bibliography for: Silukman Image Enhancer Preprint
+%
+% All entries verified against primary sources (DOIs from IEEE Xplore, arXiv, Zenodo).
+% Citation keys used in preprint.md via Pandoc [@key] notation.
+% Validate with: python paper/validate_references.py
+%
+% Last verified: 2026-07-26
+
+% ── This Software Artifact ───────────────────────────────────────────────────
+
+@software{lukman2026silukman,
+  author    = {Lukman, Lukman},
+  title     = {Silukman Image Enhancer: A Local-First Image Enhancement Pipeline
+               with Safety-Aware Fallback and Quality-Gated Export Validation},
+  year      = {2026},
+  version   = {v1.1.1},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.21543303},
+  url       = {https://zenodo.org/records/21543303},
+  license   = {MIT},
+  note      = {Source code: https://github.com/lukman-ss/silukman\_image\_enhancer/tree/v1.1.1}
+}
+
+% ── Super-Resolution Architectures ───────────────────────────────────────────
+
+@inproceedings{lim2017edsr,
+  author    = {Bee Lim and Sanghyun Son and Heewon Kim and Seungjun Nah and Kyoung Mu Lee},
+  title     = {Enhanced Deep Residual Networks for Single Image Super-Resolution},
+  booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern
+               Recognition Workshops (CVPRW)},
+  year      = {2017},
+  doi       = {10.1109/CVPRW.2017.151},
+  url       = {https://arxiv.org/abs/1707.02921},
+  note      = {arXiv:1707.02921. Winner of NTIRE2017 Super-Resolution Challenge.}
+}
+
+@inproceedings{wang2021realesrgan,
+  author    = {Xintao Wang and Liangbin Xie and Chao Dong and Ying Shan},
+  title     = {Real-{ESRGAN}: Training Real-World Blind Super-Resolution with
+               Pure Synthetic Data},
+  booktitle = {Proceedings of the IEEE/CVF International Conference on Computer
+               Vision Workshops (ICCVW)},
+  year      = {2021},
+  doi       = {10.48550/arXiv.2107.10833},
+  url       = {https://arxiv.org/abs/2107.10833},
+  note      = {arXiv:2107.10833}
+}
+
+@inproceedings{liang2021swinir,
+  author    = {Jingyun Liang and Jiezhang Cao and Guolei Sun and Kai Zhang
+               and Luc {Van Gool} and Radu Timofte},
+  title     = {{SwinIR}: Image Restoration Using Swin Transformer},
+  booktitle = {Proceedings of the IEEE/CVF International Conference on Computer
+               Vision Workshops (ICCVW)},
+  year      = {2021},
+  doi       = {10.1109/ICCVW54120.2021.00210},
+  url       = {https://arxiv.org/abs/2108.10257},
+  note      = {arXiv:2108.10257}
+}
+
+@inproceedings{ledig2017srgan,
+  author    = {Christian Ledig and Lucas Theis and Ferenc Husz{\'{a}}r
+               and Jose Caballero and Andrew Aitken and Alykhan Tejani
+               and Johannes Totz and Zehan Wang and Wenzhe Shi},
+  title     = {Photo-Realistic Single Image Super-Resolution Using a Generative
+               Adversarial Network},
+  booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern
+               Recognition (CVPR)},
+  year      = {2017},
+  doi       = {10.1109/CVPR.2017.19},
+  url       = {https://arxiv.org/abs/1609.04802},
+  note      = {arXiv:1609.04802. Introduces SRGAN and perceptual loss for SR.}
+}
+
+% ── Image Quality Assessment ─────────────────────────────────────────────────
+
+@article{wang2004ssim,
+  author    = {Zhou Wang and Alan C. Bovik and Hamid R. Sheikh and Eero P. Simoncelli},
+  title     = {Image Quality Assessment: From Error Visibility to Structural Similarity},
+  journal   = {IEEE Transactions on Image Processing},
+  year      = {2004},
+  volume    = {13},
+  number    = {4},
+  pages     = {600--612},
+  doi       = {10.1109/TIP.2003.819861}
+}
+
+@inproceedings{hore2010psnr,
+  author    = {Alain Hor{\'{e}} and Djemel Ziou},
+  title     = {Image Quality Metrics: {PSNR} vs.\ {SSIM}},
+  booktitle = {Proceedings of the 20th International Conference on Pattern
+               Recognition (ICPR)},
+  year      = {2010},
+  address   = {Istanbul, Turkey},
+  doi       = {10.1109/ICPR.2010.579}
+}
+
+@inproceedings{zhang2018lpips,
+  author    = {Richard Zhang and Phillip Isola and Alexei A. Efros
+               and Eli Shechtman and Oliver Wang},
+  title     = {The Unreasonable Effectiveness of Deep Features as a Perceptual Metric},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and
+               Pattern Recognition (CVPR)},
+  year      = {2018},
+  doi       = {10.1109/CVPR.2018.00068},
+  url       = {https://arxiv.org/abs/1801.03924},
+  note      = {arXiv:1801.03924. Introduces the LPIPS (Learned Perceptual Image
+               Patch Similarity) metric.}
+}
+
+@article{mittal2013niqe,
+  author    = {Anish Mittal and Rajiv Soundararajan and Alan C. Bovik},
+  title     = {Making a ``Completely Blind'' Image Quality Analyzer},
+  journal   = {IEEE Signal Processing Letters},
+  year      = {2013},
+  volume    = {20},
+  number    = {3},
+  pages     = {209--212},
+  doi       = {10.1109/LSP.2012.2227726},
+  note      = {Introduces the NIQE no-reference IQA metric based on natural scene
+               statistics. Cited as the class of NR-IQA methods relevant to
+               deployment-time quality estimation.}
+}
+
+% ── Perception-Distortion Tradeoff / Hallucination Risk ──────────────────────
+
+@inproceedings{blau2018tradeoff,
+  author    = {Yochai Blau and Tomer Michaeli},
+  title     = {The Perception-Distortion Tradeoff},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and
+               Pattern Recognition (CVPR)},
+  year      = {2018},
+  doi       = {10.48550/arXiv.1711.06077},
+  url       = {https://arxiv.org/abs/1711.06077},
+  note      = {arXiv:1711.06077. Proves that distortion and perceptual quality
+               are fundamentally at odds; provides theoretical basis for texture
+               hallucination risk in GAN-based SR models.}
+}
+
+% ── Runtime and Backend Documentation ────────────────────────────────────────
+
+@misc{onnxruntime2024,
+  author       = {{Microsoft and ONNX Runtime Contributors}},
+  title        = {{ONNX} Runtime: Cross-Platform, High Performance {ML}
+                 Inferencing and Training Accelerator},
+  howpublished = {Online documentation},
+  year         = {2024},
+  url          = {https://onnxruntime.ai/docs/},
+  note         = {Version 1.24.4 used in this work. Accessed: 2026-07-26.}
+}
+
+@misc{onnxruntime2024directml,
+  author       = {{Microsoft and ONNX Runtime Contributors}},
+  title        = {{ONNX} Runtime {DirectML} Execution Provider},
+  howpublished = {Online documentation},
+  year         = {2024},
+  url          = {https://onnxruntime.ai/docs/execution-providers/DirectML-ExecutionProvider.html},
+  note         = {Accessed: 2026-07-26.}
+}
+
+@misc{microsoft2024directml,
+  author       = {{Microsoft}},
+  title        = {Introduction to {DirectML}},
+  howpublished = {Microsoft Learn},
+  year         = {2024},
+  url          = {https://learn.microsoft.com/en-us/windows/ai/directml/dml},
+  note         = {Accessed: 2026-07-26. DirectML is in maintenance mode as of
+                 2025; successor is Windows ML.}
+}

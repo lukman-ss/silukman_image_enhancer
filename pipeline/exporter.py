@@ -13,7 +13,7 @@ from PIL import Image
 
 from app.core.verdict import get_final_verdict
 from app.core.quality_guard import anti_plastic_face_guard
-from app.models import ExportConfig, NamingMode, OutputFormat, OverwriteMode, QualityReport
+from app.models import ExportConfig, NamingMode, OutputFormat, OverwriteMode, QualityReport, PipelineArtifacts, ArtifactRecord, ResearchOptions
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +47,9 @@ class Exporter:
         enhancement_meta: Optional[dict] = None,
         is_preview: bool = False,
         enforce_saved_validation: bool = False,
+        pipeline_artifacts: Optional[PipelineArtifacts] = None,
+        save_research_artifacts: bool = False,
+        research_options: Optional[ResearchOptions] = None,
     ) -> Path:
         """
         Export a float32 numpy array to disk.
@@ -66,12 +69,23 @@ class Exporter:
         Returns:
             Path to the saved output file.
         """
+        output_path = self._resolve_output_path(source_path, config)
+        
+        is_research = research_options is not None and research_options.enabled
+        if is_research:
+            run_dir = research_options.output_root / research_options.experiment_id / research_options.run_id
+            final_dir = run_dir / "final"
+            final_dir.mkdir(parents=True, exist_ok=True)
+            output_path = final_dir / f"{source_path.stem}_final.png"
+            if output_path.exists():
+                raise FileExistsError(f"Research output already exists: {output_path}")
+
         pil_image = self._to_pil(image, config.output_format)
         exif_bytes = self._read_exif(source_path, config)
-        output_path = self._resolve_output_path(source_path, config)
         self._save(pil_image, output_path, config, exif_bytes, is_preview=is_preview)
 
         meta_for_report = dict(enhancement_meta or {})
+        meta_for_report["is_research"] = is_research
         if enhancement_meta is not None:
             saved_validation = self._validate_saved_file(
                 output_path=output_path,
@@ -96,7 +110,13 @@ class Exporter:
                 meta_for_report,
                 quality_report,
             )
-            if self._should_use_safe_resize_output(meta_for_report["final_verdict"]):
+            
+            use_safe_resize = self._should_use_safe_resize_output(meta_for_report["final_verdict"])
+            if is_research and research_options.disable_quality_gate:
+                use_safe_resize = False
+                meta_for_report["final_verdict"]["notes"] = meta_for_report["final_verdict"].get("notes", "") + " (Quality Gate Bypassed)"
+
+            if use_safe_resize:
                 ai_candidate_verdict = dict(meta_for_report["final_verdict"])
                 safe_image = self._safe_resize_array(
                     source_path,
@@ -144,8 +164,16 @@ class Exporter:
                     "recommended_action": "Use a stronger model or preset before publishing as AI enhanced.",
                 }
             meta_for_report["status"] = meta_for_report["final_verdict"]["status"]
+            if pipeline_artifacts is not None:
+                import dataclasses
+                meta_for_report["pipeline_lineage"] = dataclasses.asdict(pipeline_artifacts.lineage)
+                # Ensure baseline is recorded
+                if pipeline_artifacts.baseline_bicubic is None:
+                    pipeline_artifacts.baseline_bicubic = ArtifactRecord("baseline_bicubic", 0, 0, "", False, failure_reason="Not populated natively, check safe_resize_output")
+                
             enhancement_meta.update(
                 {
+                    "pipeline_lineage": meta_for_report.get("pipeline_lineage"),
                     "saved_file_validation": meta_for_report["saved_file_validation"],
                     "export_quality": meta_for_report["export_quality"],
                     "comparison_to_bicubic": meta_for_report["comparison_to_bicubic"],
@@ -167,11 +195,115 @@ class Exporter:
         except Exception as exc:
             logger.warning("Gagal menulis sidecar JSON: %s. Export gambar tetap berhasil.", exc)
 
+        if save_research_artifacts and pipeline_artifacts is not None:
+            if is_research:
+                # Save into the strict research folder structure
+                self._save_research_artifacts_strict(pipeline_artifacts, run_dir, source_path)
+            else:
+                self._save_research_artifacts(pipeline_artifacts, output_path, config)
+
         return output_path
 
     # ------------------------------------------------------------------
     # Internal helpers
     # ------------------------------------------------------------------
+
+
+
+    def _save_research_artifacts_strict(self, artifacts: PipelineArtifacts, run_dir: Path, source_path: Path) -> None:
+        import hashlib
+        
+        mapping = {
+            "input_image": "input",
+            "baseline_bicubic": "baselines",
+            "baseline_lanczos": "baselines",
+            "raw_model_output": "raw_model",
+            "scale_adapted_output": "scale_adapted",
+            "postprocessed_output": "postprocessed",
+            "face_safe_output": "face_safe",
+            # final_user_output is saved by export() itself, but we can save it here too or skip
+            "final_user_output": "final",
+        }
+        
+        for name, record in vars(artifacts).items():
+            if name == "lineage" or record is None or getattr(record, "data", None) is None:
+                continue
+                
+            folder_name = mapping.get(name)
+            if not folder_name:
+                continue
+                
+            out_dir = run_dir / folder_name
+            out_dir.mkdir(parents=True, exist_ok=True)
+            
+            arr = np.clip(record.data * 255.0, 0, 255).astype(np.uint8)
+            mode = "RGBA" if record.has_alpha else "RGB"
+            if arr.ndim == 3 and arr.shape[2] == 3 and mode == "RGBA":
+                mode = "RGB"
+            elif arr.ndim == 2:
+                mode = "L"
+            
+            try:
+                from PIL import Image as PILImage
+                pil_img = PILImage.fromarray(arr, mode=mode)
+                out_path = out_dir / f"{source_path.stem}_{name}.png"
+                
+                if out_path.exists():
+                    raise FileExistsError(f"Research artifact already exists: {out_path}")
+                    
+                pil_img.save(out_path, format="PNG")
+                record.path = out_path
+                
+                with open(out_path, "rb") as f:
+                    record.sha256 = hashlib.sha256(f.read()).hexdigest()
+            except Exception as e:
+                logger.warning("Failed to save research artifact %s: %s", name, e)
+                record.failure_reason = str(e)
+            
+            record.data = None
+
+    def _save_research_artifacts(self, artifacts: PipelineArtifacts, final_output_path: Path, config: ExportConfig) -> None:
+        import hashlib
+        artifact_dir = final_output_path.parent / f"{final_output_path.stem}_artifacts"
+        artifact_dir.mkdir(parents=True, exist_ok=True)
+        
+        # Save each artifact record if it has data
+        records = {
+            "input_image": artifacts.input_image,
+            "baseline_bicubic": artifacts.baseline_bicubic,
+            "baseline_lanczos": artifacts.baseline_lanczos,
+            "raw_model_output": artifacts.raw_model_output,
+            "scale_adapted_output": artifacts.scale_adapted_output,
+            "postprocessed_output": artifacts.postprocessed_output,
+            "face_safe_output": artifacts.face_safe_output,
+            "final_user_output": artifacts.final_user_output,
+        }
+        
+        for name, record in records.items():
+            if record is not None and getattr(record, "data", None) is not None:
+                # Need to convert float32 to uint8 PIL Image
+                arr = np.clip(record.data * 255.0, 0, 255).astype(np.uint8)
+                mode = "RGBA" if record.has_alpha else "RGB"
+                if arr.ndim == 3 and arr.shape[2] == 3 and mode == "RGBA":
+                    mode = "RGB"
+                elif arr.ndim == 2:
+                    mode = "L"
+                
+                try:
+                    from PIL import Image as PILImage
+                    pil_img = PILImage.fromarray(arr, mode=mode)
+                    out_path = artifact_dir / f"{name}.png"
+                    pil_img.save(out_path, format="PNG")
+                    record.path = out_path
+                    
+                    with open(out_path, "rb") as f:
+                        record.sha256 = hashlib.sha256(f.read()).hexdigest()
+                except Exception as e:
+                    logger.warning("Failed to save artifact %s: %s", name, e)
+                    record.failure_reason = str(e)
+                
+                # Clear data from memory after saving to avoid bloat
+                record.data = None
 
     def _write_sidecar_json(
         self,
@@ -349,8 +481,19 @@ class Exporter:
 
         relative_report = make_paths_relative(report)
         sidecar_path = str(output_path) + ".report.json"
+        if "research_options" in config.__dict__:
+            # Since config doesn't have research options, we'll pass it in meta or check output_path
+            pass # The structure naturally puts it in final/
+            
         with open(sidecar_path, "w", encoding="utf-8") as f:
             f.write(json.dumps(relative_report, indent=2))
+            
+        # Also save to reports/ if research mode
+        if meta.get("is_research", False):
+            reports_dir = output_path.parent.parent / "reports"
+            reports_dir.mkdir(parents=True, exist_ok=True)
+            with open(reports_dir / f"{Path(source_path).stem}_report.json", "w", encoding="utf-8") as f:
+                f.write(json.dumps(relative_report, indent=2))
 
         logger.debug("Sidecar JSON ditulis ke %s", sidecar_path)
 

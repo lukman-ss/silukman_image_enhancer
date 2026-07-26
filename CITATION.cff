@@ -1,13 +1,27 @@
 cff-version: 1.2.0
 message: "If you use this software or cite the preprint, please cite it as below."
+
+# ── Metadata source: paper/metadata.yaml ─────────────────────────────────────
+# DO NOT edit title, version, authors, url, or keywords here independently.
+# Run paper/validate_metadata.py to check consistency.
+
+title: "Silukman Image Enhancer: A Local-First Image Enhancement Pipeline with Safety-Aware Fallback and Quality-Gated Export Validation"
+
 authors:
   - family-names: "Lukman"
     given-names: "Lukman"
-title: "Silukman Image Enhancer: A Local-First Image Enhancement Pipeline with Safety-Aware Fallback and Quality-Gated Export Validation"
-version: "1.0.0"
-date-released: "2026-05-23"
-url: "https://github.com/lukman-ss/silukman_image_enhancer"
+    # orcid: not yet registered
+
+version: "1.1.1"
+date-released: "2026-07-25"
+license: MIT
+
 repository-code: "https://github.com/lukman-ss/silukman_image_enhancer"
+url: "https://github.com/lukman-ss/silukman_image_enhancer"
+
+# Zenodo software DOI (published — verified at https://zenodo.org/records/21543303)
+doi: "10.5281/zenodo.21543303"
+
 keywords:
   - "super-resolution"
   - "onnx-runtime"
@@ -15,7 +29,23 @@ keywords:
   - "image-quality-assessment"
   - "local-first-ai"
   - "software-artifact"
+
 abstract: >-
-  A local-first, privacy-preserving desktop image enhancement pipeline featuring preset-based
-  routing, automated backend/model selection, quality-gated export validation, fallback prevention,
-  and transparent baseline-aware reporting.
+  A local-first, privacy-preserving desktop image enhancement pipeline featuring
+  preset-based routing, automated backend/model selection, quality-gated export
+  validation, fallback prevention, and transparent baseline-aware reporting.
+  The pipeline incorporates ONNX Runtime with DirectML GPU acceleration, overlap
+  tiled inference, face-safe regional blending, and a heuristic export quality
+  gate that suppresses AI outputs failing to exceed standard interpolation baselines.
+
+preferred-citation:
+  type: software
+  authors:
+    - family-names: "Lukman"
+      given-names: "Lukman"
+  title: "Silukman Image Enhancer: A Local-First Image Enhancement Pipeline with Safety-Aware Fallback and Quality-Gated Export Validation"
+  version: "1.1.1"
+  year: 2026
+  publisher: "Zenodo"
+  doi: "10.5281/zenodo.21543303"
+  url: "https://zenodo.org/records/21543303"

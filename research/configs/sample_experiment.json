@@ -1,0 +1,24 @@
+{
+  "experiment_id": "strict_fixed_models_v1",
+  "scales": [2, 4],
+  "presets": [
+    "EDSR Fixed", 
+    "SwinIR Fixed", 
+    "Real-ESRGAN Fixed", 
+    "Auto Best No Gate", 
+    "Auto Best"
+  ],
+  "backends": ["onnx_directml", "opencv_sr"],
+  "models": ["auto"],
+  "research_options": {
+    "disable_quality_gate": false,
+    "disable_postprocessing": true,
+    "disable_face_safe_processing": true,
+    "fail_on_fallback": true,
+    "fail_on_model_fallback": true,
+    "fail_on_resize_fallback": true,
+    "strict_model": true,
+    "deterministic": true,
+    "seed": 42
+  }
+}
