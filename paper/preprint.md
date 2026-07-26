@@ -5,7 +5,7 @@
 **Affiliation**: *(not listed)*  
 **Corresponding Author**: Lukman, Lukman  
 **Status**: Preprint Draft — Preliminary Internal Evaluation  
-**Version**: v1.1.1 | **Released**: 2026-07-25  
+**Version**: v1.1.2 | **Released**: 2026-07-25  
 **Software DOI**: [10.5281/zenodo.21543303](https://doi.org/10.5281/zenodo.21543303)  
 **Preprint DOI**: *(not yet submitted — placeholder until published)*  
 **Repository**: <https://github.com/lukman-ss/silukman_image_enhancer>  
@@ -283,9 +283,9 @@ The current quality gate relies on classical spatial metrics (Sobel, Canny, Lapl
 The software artifact described in this preprint is archived at Zenodo [@lukman2026silukman]:
 
 - **DOI**: [10.5281/zenodo.21543303](https://doi.org/10.5281/zenodo.21543303) [@lukman2026silukman]
-- **Version**: v1.1.1
+- **Version**: v1.1.2
 - **License**: MIT
-- **Source**: <https://github.com/lukman-ss/silukman_image_enhancer/tree/v1.1.1>
+- **Source**: <https://github.com/lukman-ss/silukman_image_enhancer/tree/v1.1.2>
 
 Key reproducibility files within the artifact:
 
@@ -338,7 +338,7 @@ These findings do not constitute evidence that the pipeline reliably improves im
      pandoc preprint.md --bibliography references.bib --csl ieee.csl -o preprint.pdf
      All citation keys below are defined in references.bib with verified DOIs/URLs. -->
 
-**\[lukman2026silukman\]** Lukman, L. (2026). *Silukman Image Enhancer: A Local-First Image Enhancement Pipeline with Safety-Aware Fallback and Quality-Gated Export Validation* (v1.1.1) \[Computer software\]. Zenodo. <https://doi.org/10.5281/zenodo.21543303>
+**\[lukman2026silukman\]** Lukman, L. (2026). *Silukman Image Enhancer: A Local-First Image Enhancement Pipeline with Safety-Aware Fallback and Quality-Gated Export Validation* (v1.1.2) \[Computer software\]. Zenodo. <https://doi.org/10.5281/zenodo.21543303>
 
 **\[lim2017edsr\]** Lim, B., Son, S., Kim, H., Nah, S., & Lee, K. M. (2017). Enhanced deep residual networks for single image super-resolution. *Proceedings of the IEEE CVPR Workshops*. <https://doi.org/10.1109/CVPRW.2017.151>
 

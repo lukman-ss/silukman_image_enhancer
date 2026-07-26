@@ -13,7 +13,7 @@ This artifact represents a client-side, local-first image enhancement software p
 | Field | Value |
 |---|---|
 | **Software Name** | Silukman Image Enhancer |
-| **Version** | v1.1.1 |
+| **Version** | v1.1.2 |
 | **Release Date** | 2026-07-25 |
 | **Author** | Lukman, Lukman |
 | **ORCID** | *(not yet registered — see [orcid.org/register](https://orcid.org/register))* |
@@ -66,7 +66,7 @@ If you use this software, please cite:
 
 ```
 Lukman, L. (2026). Silukman Image Enhancer: A Local-First Image Enhancement Pipeline
-with Safety-Aware Fallback and Quality-Gated Export Validation (Version v1.1.1)
+with Safety-Aware Fallback and Quality-Gated Export Validation (Version v1.1.2)
 [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.21543303
 ```
 

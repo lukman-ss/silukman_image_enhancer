@@ -2,6 +2,13 @@
 
 All notable changes to the Silukman Image Enhancer project will be documented in this file.
 
+## [1.1.2] - 2026-07-26
+
+### Fixed
+- **Testing**: Fixed LPIPS test gracefully skipping issues.
+- **Testing**: Fixed jsonschema `quality_gate_verdict` to `production_gate_verdict` variable mismatch.
+- **Testing**: Fixed absolute path evaluation for Linux on CI/CD pipelines.
+
 ## [1.1.1] - 2026-07-25
 
 ### Added
