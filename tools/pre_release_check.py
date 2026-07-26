@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_MATRIX_INPUT = PROJECT_ROOT / "samples" / "IMG-20250403-WA0062.jpg"
+DEFAULT_MATRIX_INPUT = PROJECT_ROOT / "samples" / "input" / "silukman_test_001_portrait_input.jpg"
 DEFAULT_MATRIX_OUTPUT_DIR = PROJECT_ROOT / "scratch_publish_matrix"
 
 
