@@ -8,7 +8,7 @@
 
 # ── Identity ──────────────────────────────────────────────────────────────────
 title: "Silukman Image Enhancer: A Local-First Image Enhancement Pipeline with Safety-Aware Fallback and Quality-Gated Export Validation"
-version: "1.1.1"
+version: "1.1.2"
 release_date: "2026-07-25"
 license: "MIT"
 
@@ -25,7 +25,7 @@ authors:
 
 # ── Repository ────────────────────────────────────────────────────────────────
 repository_url: "https://github.com/lukman-ss/silukman_image_enhancer"
-repository_tag: "v1.1.1"
+repository_tag: "v1.1.2"
 
 # ── Identifiers ───────────────────────────────────────────────────────────────
 # Zenodo DOI is real and has been published at https://zenodo.org/records/21543303
@@ -62,7 +62,7 @@ abstract: >-
 # ── Related Identifiers ───────────────────────────────────────────────────────
 related_identifiers:
   - relation: "isSupplementTo"
-    identifier: "https://github.com/lukman-ss/silukman_image_enhancer/tree/v1.1.1"
+    identifier: "https://github.com/lukman-ss/silukman_image_enhancer/tree/v1.1.2"
     scheme: "url"
     resource_type: "software"
   - relation: "isVersionOf"

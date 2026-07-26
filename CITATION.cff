@@ -12,7 +12,7 @@ authors:
     given-names: "Lukman"
     # orcid: not yet registered
 
-version: "1.1.1"
+version: "1.1.2"
 date-released: "2026-07-25"
 license: MIT
 
@@ -44,7 +44,7 @@ preferred-citation:
     - family-names: "Lukman"
       given-names: "Lukman"
   title: "Silukman Image Enhancer: A Local-First Image Enhancement Pipeline with Safety-Aware Fallback and Quality-Gated Export Validation"
-  version: "1.1.1"
+  version: "1.1.2"
   year: 2026
   publisher: "Zenodo"
   doi: "10.5281/zenodo.21543303"
