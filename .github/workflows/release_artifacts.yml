@@ -23,7 +23,7 @@ jobs:
       run: |
         pip install -e ".[research,dev]"
         # Install pandoc for PDF generation
-        sudo apt-get update && sudo apt-get install -y pandoc
+        sudo apt-get update && sudo apt-get install -y pandoc libegl1
         
     # === All PR Checks ===
     - name: Run PR Validation Checks

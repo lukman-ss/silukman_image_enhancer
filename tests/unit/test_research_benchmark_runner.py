@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 
 from app.preset_registry import PresetRegistry
-from app.models import Preset, Operation, OperationType, EnhancementMode
+from app.models import Preset, Operation, OperationType, EnhancementMode, ResearchOptions
 from research.scripts.run_benchmark import run_preflight, execute_run, generate_csv_summary
 from inference.base import BackendInterface
 
@@ -43,11 +43,13 @@ def setup_mock_preset(monkeypatch):
     yield "mock_preset"
 
 def test_preflight_valid(setup_mock_preset):
-    run_preflight("mock_preset")
+    ro = ResearchOptions(strict_model=False)
+    run_preflight("mock_preset", "onnx_cpu", ro, "test_key")
 
 def test_preflight_invalid_preset():
-    with pytest.raises(ValueError, match="Preset 'invalid' not found."):
-        run_preflight("invalid")
+    ro = ResearchOptions(strict_model=False)
+    with pytest.raises(KeyError, match="Preset 'invalid' not found."):
+        run_preflight("invalid", "onnx_cpu", ro, "test_key")
 
 # For the execute run, we just want to ensure it handles failures gracefully without crashing.
 # But execute_run requires images and everything, which might be hard to mock perfectly.
@@ -87,7 +89,7 @@ def test_execute_run_failure_creates_report(tmp_path):
     assert report_file.exists(), "Failed report was not created"
     
     data = json.loads(report_file.read_text())
-    assert data["decisions"]["quality_gate_verdict"] == "FAIL"
+    assert data["decisions"]["production_gate_verdict"] == "FAIL"
     assert "Preset 'invalid_preset' not found." in data["decisions"]["fallback_reason"]
     assert "Preset 'invalid_preset' not found." in data["metrics"]["final_user_output"]["error"]
 

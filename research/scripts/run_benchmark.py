@@ -97,9 +97,8 @@ def evaluate_all_metrics(ref_path: Optional[Path], out_path: Path, config: dict)
 def run_preflight(preset_id: str, config_backend: str, ro: ResearchOptions, run_key: str) -> None:
     # Setup pipeline components
     registry = PresetRegistry()
-    registry.load_from_json(PROJECT_ROOT / "app" / "config" / "presets.json")
     
-    preset = registry.get_preset(preset_id)
+    preset = registry.get(preset_id)
     if not preset:
         logger.error(f"Preset {preset_id} not found")
         return

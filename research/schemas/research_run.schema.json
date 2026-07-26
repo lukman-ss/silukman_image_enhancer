@@ -163,14 +163,14 @@
       "type": "object",
       "required": [
         "quality_gate_enabled",
-        "quality_gate_verdict",
+        "production_gate_verdict",
         "fallback_enabled",
         "fallback_used",
         "fallback_reason"
       ],
       "properties": {
         "quality_gate_enabled": { "type": "boolean" },
-        "quality_gate_verdict": { "type": ["string", "null"] },
+        "production_gate_verdict": { "type": ["string", "null"] },
         "fallback_enabled": { "type": "boolean" },
         "fallback_used": { "type": "boolean" },
         "fallback_reason": { "type": ["string", "null"] }

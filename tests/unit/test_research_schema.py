@@ -11,8 +11,9 @@ from research.models.research_run import (
     ResearchExecution,
     ResearchArtifacts,
     ResearchDecisions,
+    ResearchEvaluation,
     ResearchPerformance,
-    MetricBlock,
+    StageMetrics,
     ArtifactLineageRecord
 )
 
@@ -90,10 +91,14 @@ def get_valid_run() -> ResearchRun:
         ),
         decisions=ResearchDecisions(
             quality_gate_enabled=True,
-            quality_gate_verdict="GOOD",
+            production_gate_verdict="GOOD",
             fallback_enabled=True,
             fallback_used=False,
             fallback_reason=None
+        ),
+        evaluation=ResearchEvaluation(
+            research_quality_result="acceptable",
+            research_verdict_policy={}
         ),
         performance=ResearchPerformance(
             model_load_ms=150.5,
@@ -109,8 +114,8 @@ def get_valid_run() -> ResearchRun:
             peak_vram_mb=800.0
         ),
         metrics={
-            "raw_model_output": MetricBlock(psnr=28.5, ssim=0.89),
-            "final_user_output": MetricBlock(psnr=28.5, ssim=0.89, error="None")
+            "raw_model_output": StageMetrics(independent_research_metrics={"psnr": 28.5, "ssim": 0.89}),
+            "final_user_output": StageMetrics(independent_research_metrics={"psnr": 28.5, "ssim": 0.89}, error="None")
         }
     )
 
@@ -147,14 +152,14 @@ def test_schema_version_mandatory():
 def test_nan_infinity_sanitization():
     run = get_valid_run()
     # Set a metric to Infinity
-    run.metrics["raw_model_output"].psnr = float('inf')
-    run.metrics["final_user_output"].ssim = float('nan')
+    run.metrics["raw_model_output"].independent_research_metrics["psnr"] = float('inf')
+    run.metrics["final_user_output"].independent_research_metrics["ssim"] = float('nan')
     run.performance.inference_ms = float('inf')
     
     data = run.to_dict()
     
-    assert data["metrics"]["raw_model_output"]["psnr"] is None
-    assert data["metrics"]["final_user_output"]["ssim"] is None
+    assert data["metrics"]["raw_model_output"]["independent_research_metrics"]["psnr"] is None
+    assert data["metrics"]["final_user_output"]["independent_research_metrics"]["ssim"] is None
     assert data["performance"]["inference_ms"] is None
     
     # Should dump to JSON successfully as nulls, without crashing
