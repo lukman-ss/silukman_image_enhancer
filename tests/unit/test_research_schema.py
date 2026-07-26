@@ -174,7 +174,7 @@ def test_paths_must_be_relative():
         run.validate()
 
     run = get_valid_run()
-    run.artifacts.raw_model_output_path = "C:\\Windows\\path\\img.png"
+    run.artifacts.raw_model_output_path = "\\Windows\\path\\img.png"
     with pytest.raises(ValueError, match="Path untuk raw_model_output_path harus relatif"):
         run.validate()
         
